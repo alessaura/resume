@@ -1,6 +1,6 @@
 [
  {
-  "arquivo": "stickers/mascote.png",
+  "arquivo": "stickers/mascote.webp",
   "x": 1.51,
   "y": 0.5,
   "tamanho": 0.86,
@@ -8,7 +8,7 @@
   "camada": 0
  },
  {
-  "arquivo": "stickers/coracao.png",
+  "arquivo": "stickers/coracao.webp",
   "x": 1.5,
   "y": -0.28,
   "tamanho": 0.6,
@@ -16,7 +16,7 @@
   "camada": 1
  },
  {
-  "arquivo": "stickers/caderno.png",
+  "arquivo": "stickers/caderno.webp",
   "x": 1.45,
   "y": -0.86,
   "tamanho": 0.56,
@@ -24,7 +24,7 @@
   "camada": 2
  },
  {
-  "arquivo": "stickers/estrela-preta.png",
+  "arquivo": "stickers/estrela-preta.webp",
   "x": 1.68,
   "y": -0.55,
   "tamanho": 0.17,
@@ -32,7 +32,7 @@
   "camada": 3
  },
  {
-  "arquivo": "stickers/laco.png",
+  "arquivo": "stickers/laco.webp",
   "x": 1.62,
   "y": 1.0,
   "tamanho": 0.26,
@@ -40,7 +40,7 @@
   "camada": 4
  },
  {
-  "arquivo": "stickers/cafe.png",
+  "arquivo": "stickers/cafe.webp",
   "x": -1.5,
   "y": 0.62,
   "tamanho": 0.56,
@@ -48,7 +48,7 @@
   "camada": 5
  },
  {
-  "arquivo": "stickers/laco-grande.png",
+  "arquivo": "stickers/laco-grande.webp",
   "x": -1.6,
   "y": 1.0,
   "tamanho": 0.3,
@@ -56,7 +56,7 @@
   "camada": 6
  },
  {
-  "arquivo": "stickers/pata.png",
+  "arquivo": "stickers/pata.webp",
   "x": -1.63,
   "y": 0.2,
   "tamanho": 0.22,
@@ -64,7 +64,7 @@
   "camada": 7
  },
  {
-  "arquivo": "stickers/aprovou.png",
+  "arquivo": "stickers/aprovou.webp",
   "x": -1.5,
   "y": -0.12,
   "tamanho": 0.5,
@@ -72,7 +72,7 @@
   "camada": 8
  },
  {
-  "arquivo": "stickers/garras.png",
+  "arquivo": "stickers/garras.webp",
   "x": -1.55,
   "y": -1.08,
   "tamanho": 0.34,
@@ -80,7 +80,7 @@
   "camada": 9
  },
  {
-  "arquivo": "stickers/typescript.png",
+  "arquivo": "stickers/typescript.webp",
   "x": -0.95,
   "y": -1.1,
   "tamanho": 0.6,
@@ -88,7 +88,7 @@
   "camada": 10
  },
  {
-  "arquivo": "stickers/react.png",
+  "arquivo": "stickers/react.webp",
   "x": -0.3,
   "y": -1.12,
   "tamanho": 0.52,
@@ -96,7 +96,7 @@
   "camada": 11
  },
  {
-  "arquivo": "stickers/nextjs.png",
+  "arquivo": "stickers/nextjs.webp",
   "x": 0.3,
   "y": -1.12,
   "tamanho": 0.5,
@@ -104,7 +104,7 @@
   "camada": 12
  },
  {
-  "arquivo": "stickers/python.png",
+  "arquivo": "stickers/python.webp",
   "x": 0.9,
   "y": -1.12,
   "tamanho": 0.54,
@@ -112,7 +112,7 @@
   "camada": 13
  },
  {
-  "arquivo": "stickers/sem-maneirismos.png",
+  "arquivo": "stickers/sem-maneirismos.webp",
   "x": 0.3,
   "y": 0.72,
   "tamanho": 1.05,
@@ -120,7 +120,7 @@
   "camada": 14
  },
  {
-  "arquivo": "stickers/fastapi.png",
+  "arquivo": "stickers/fastapi.webp",
   "x": -0.85,
   "y": 0.86,
   "tamanho": 0.54,
@@ -128,7 +128,7 @@
   "camada": 15
  },
  {
-  "arquivo": "stickers/postgresql.png",
+  "arquivo": "stickers/postgresql.webp",
   "x": -0.95,
   "y": 0.32,
   "tamanho": 0.56,
@@ -136,7 +136,7 @@
   "camada": 16
  },
  {
-  "arquivo": "stickers/figma.png",
+  "arquivo": "stickers/figma.webp",
   "x": 0.75,
   "y": 0.22,
   "tamanho": 0.48,
@@ -144,7 +144,7 @@
   "camada": 17
  },
  {
-  "arquivo": "stickers/github.png",
+  "arquivo": "stickers/github.webp",
   "x": -0.8,
   "y": -0.5,
   "tamanho": 0.54,
@@ -152,7 +152,7 @@
   "camada": 18
  },
  {
-  "arquivo": "stickers/estrelas.png",
+  "arquivo": "stickers/estrelas.webp",
   "x": 0.2,
   "y": -0.55,
   "tamanho": 0.24,
@@ -160,11 +160,181 @@
   "camada": 19
  },
  {
-  "arquivo": "stickers/brilhos.png",
+  "arquivo": "stickers/brilhos.webp",
   "x": 0.75,
   "y": -0.4,
   "tamanho": 0.2,
   "giro": 0,
   "camada": 20
+ },
+ {
+  "arquivo": "stickers/m-renda.webp",
+  "em": "mesa",
+  "x": -3.35,
+  "z": -1.62,
+  "altura": 0.004,
+  "tamanho": 2.3,
+  "giro": 8,
+  "camada": 0
+ },
+ {
+  "arquivo": "stickers/m-renda.webp",
+  "em": "mesa",
+  "x": 3.2,
+  "z": 1.78,
+  "altura": 0.004,
+  "tamanho": 2.2,
+  "giro": -14,
+  "camada": 0
+ },
+ {
+  "arquivo": "stickers/m-renda-curta.webp",
+  "em": "cartao",
+  "x": 0.13,
+  "z": -0.02,
+  "altura": 0.056,
+  "tamanho": 0.94,
+  "giro": 86,
+  "camada": 1
+ },
+ {
+  "arquivo": "stickers/m-pata.webp",
+  "em": "mesa",
+  "x": -2.2,
+  "z": -1.78,
+  "altura": 0.004,
+  "tamanho": 0.17,
+  "giro": -14,
+  "camada": 0
+ },
+ {
+  "arquivo": "stickers/m-pata.webp",
+  "em": "mesa",
+  "x": 1.62,
+  "z": -1.72,
+  "altura": 0.004,
+  "tamanho": 0.17,
+  "giro": 20,
+  "camada": 0
+ },
+ {
+  "arquivo": "stickers/m-pata.webp",
+  "em": "mesa",
+  "x": 3.05,
+  "z": -0.62,
+  "altura": 0.004,
+  "tamanho": 0.15,
+  "giro": -18,
+  "camada": 0
+ },
+ {
+  "arquivo": "stickers/m-pata.webp",
+  "em": "mesa",
+  "x": -1.75,
+  "z": 1.72,
+  "altura": 0.004,
+  "tamanho": 0.18,
+  "giro": 12,
+  "camada": 0
+ },
+ {
+  "arquivo": "stickers/m-pata.webp",
+  "em": "mesa",
+  "x": 1.9,
+  "z": 1.86,
+  "altura": 0.004,
+  "tamanho": 0.16,
+  "giro": -10,
+  "camada": 0
+ },
+ {
+  "arquivo": "stickers/m-coracao.webp",
+  "em": "mesa",
+  "x": -2.32,
+  "z": 1.5,
+  "altura": 0.004,
+  "tamanho": 0.17,
+  "giro": 16,
+  "camada": 0
+ },
+ {
+  "arquivo": "stickers/m-coracao.webp",
+  "em": "mesa",
+  "x": 3.62,
+  "z": -1.5,
+  "altura": 0.004,
+  "tamanho": 0.2,
+  "giro": -12,
+  "camada": 0
+ },
+ {
+  "arquivo": "stickers/m-coracao.webp",
+  "em": "mesa",
+  "x": 1.35,
+  "z": -1.62,
+  "altura": 0.004,
+  "tamanho": 0.13,
+  "giro": 10,
+  "camada": 0
+ },
+ {
+  "arquivo": "stickers/m-coracao.webp",
+  "em": "mesa",
+  "x": 2.62,
+  "z": 1.86,
+  "altura": 0.004,
+  "tamanho": 0.13,
+  "giro": 18,
+  "camada": 0
+ },
+ {
+  "arquivo": "stickers/m-coracao-preto.webp",
+  "em": "mesa",
+  "x": 3.3,
+  "z": -0.95,
+  "altura": 0.004,
+  "tamanho": 0.15,
+  "giro": 14,
+  "camada": 0
+ },
+ {
+  "arquivo": "stickers/m-coracao-preto.webp",
+  "em": "mesa",
+  "x": -0.2,
+  "z": 1.84,
+  "altura": 0.004,
+  "tamanho": 0.15,
+  "giro": -10,
+  "camada": 0
+ },
+ {
+  "arquivo": "stickers/m-estrela.webp",
+  "em": "mesa",
+  "x": 3.88,
+  "z": -1.12,
+  "altura": 0.004,
+  "tamanho": 0.15,
+  "giro": 10,
+  "camada": 0
+ },
+ {
+  "arquivo": "stickers/m-estrela.webp",
+  "em": "mesa",
+  "x": -1.95,
+  "z": -1.55,
+  "altura": 0.004,
+  "tamanho": 0.12,
+  "giro": -8,
+  "camada": 0
+ },
+ {
+  "arquivo": "stickers/m-estrela.webp",
+  "em": "mesa",
+  "x": -1.1,
+  "z": 1.86,
+  "altura": 0.004,
+  "tamanho": 0.14,
+  "giro": 14,
+  "camada": 0
  }
 ]
