@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Alessandra Sanches, Product Designer &amp; Design Engineer</title>
+<meta name="description" content="Portfólio interativo de Alessandra Sanches: projetos, experiência e contatos em uma mesa 3D.">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..900&family=Caveat:wght@600;700&family=Covered+By+Your+Grace&family=Pixelify+Sans:wght@400;700&family=Space+Mono:wght@400;700&display=swap');
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#120c09;color:#f0e6d8;font:500 16px/1.4 Archivo,system-ui,sans-serif}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab;outline:none}
+canvas.hot{cursor:pointer}
+#vig{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse 85% 85% at 46% 46%,transparent 50%,#0009 100%)}
+#hint{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);max-width:calc(100vw - 32px);width:max-content;background:#0d0908d9;padding:11px 18px;border-radius:99px;text-align:center;pointer-events:none}
+#back{position:fixed;left:16px;top:16px;height:46px;padding:0 20px;border:0;border-radius:99px;background:#5f4180;color:#fff;font:700 16px Archivo,system-ui,sans-serif;cursor:pointer}
+#back[hidden]{display:none}
+@media (min-aspect-ratio:1/1){#back{top:auto;bottom:20px}}
+@media (min-aspect-ratio:1/1) and (max-width:799px){#hint{left:auto;right:16px;transform:none;max-width:calc(100vw - 210px)}}
+button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+#keys button{position:fixed;right:16px;top:16px;opacity:0;pointer-events:none;height:46px;padding:0 18px;border:0;border-radius:99px;background:#f0e6d8;color:#1b1210;font:inherit;white-space:nowrap}
+#keys button:focus-visible{opacity:1}
+#bar2{position:fixed;left:0;right:0;bottom:16px;display:flex;flex-wrap:wrap;justify-content:center;gap:8px;padding:0 16px}
+#bar2>*{display:inline-flex;align-items:center;min-height:44px;padding:0 17px;border:0;border-radius:99px;background:#0d0908e0;color:#f0e6d8;font:600 15px Archivo,system-ui,sans-serif;text-decoration:none;cursor:pointer}
+#bar2.sr>*{position:absolute;bottom:0;opacity:0;pointer-events:none}#bar2.sr>*:focus-visible{opacity:1}
+#bar2>*:hover,#bar2>.on{background:#f0e6d8;color:#1b1210}
+#load{position:fixed;inset:0;display:grid;place-content:center;gap:14px;text-align:center;background:#120c09;transition:opacity .6s;font-size:18px}
+#load i{display:block;height:4px;width:220px;border-radius:9px;background:linear-gradient(#d9608f,#d9608f) no-repeat #fff2;background-size:0 100%}
+#load.done{opacity:0;pointer-events:none}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="Mesa 3D com notebook, pasta de portfólio, crachá, celular, folha de ferramentas, xícara de café e fones"></canvas>
+<div id="vig"></div>
+<div id="keys"></div>
+<button id="back" hidden>Voltar à mesa</button>
+<div id="hint">Arraste para olhar em volta. Clique nos objetos.</div>
+<div id="bar2"></div>
+<div id="load"><span id="msg">Arrumando a mesa</span><i id="bar"></i></div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+
+const $ = id => document.getElementById(id), cv = $('c');
+const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const small = Math.min(innerWidth, innerHeight) < 600 || matchMedia('(pointer:coarse)').matches;
+const fail = t => { $('msg').textContent = t; $('bar').hidden = true; };
+const V = (x, y, z) => new THREE.Vector3(x, y, z), rad = THREE.MathUtils.degToRad;
+
+// x para a direita, y para cima, z para quem olha
+const LID = .268, TOP = .41;
+// arrumação da mesa: [x, y, z, giro em graus, escala]; uma para tela larga, outra para celular em pé
+const WIDE = { w: 5.75, laptop: [-.25, 0, 0, 3.5, 1.05], folder: [-.3, LID, .06, -2.3, .94], badge: [-1.55, TOP, .5, 32, .92], tools: [2.24, 0, .66, -6.5, 1], phone: [2.34, .022, .84, -5, 1], coffee: [2.4, 0, -1.2, 38, .8], headphones: [-3.6, 0, 1.68, 60, 1] };
+const TALL = { w: 3.95, laptop: [0, 0, -.62, 3, 1], folder: [0, LID, -.58, -1.5, .92], badge: [-.72, .05, 2.42, 17, .92], tools: [1.2, 0, 2.4, -6, 1], phone: [1.28, .022, 2.58, -5, 1], coffee: [1.2, 0, -2.95, 38, .82], headphones: [-.8, 0, -3.05, 14, .85] };
+// câmeras relativas ao objeto escolhido: de onde olha, para onde olha, largura visível
+const VIEWS = {
+  laptop: { from: [.2, 2.86, 3.5], at: [-.09, 1.22, -1.45], w: 4.55, name: 'Notebook', hint: 'Clique de novo para fechar ou abrir a tampa.' },
+  folder: { from: [0, 7.2, 1.5], at: [0, 0, .15], w: 4.6, name: 'Pasta', hint: 'Clique de novo para fechar ou abrir a pasta.' },
+  tampa: { from: [0, 6, .7], at: [0, 0, 0], w: 4.4 },
+  tools: { from: [0, 6.5, .5], at: [0, 0, 0], w: 3, name: 'Folha de ferramentas', hint: 'Clique para devolver a folha.' },
+  phone: { from: [0, 2.75, 3.25], at: [0, .88, .1], w: 2.4, name: 'Celular', hint: 'Clique de novo para virar o celular.' },
+  badge: { from: [0, 3.6, .9], at: [-.1, 0, -.12], w: 1.95, name: 'Crachá' },
+  coffee: { from: [-.3, 3, 2.5], at: [0, .3, 0], w: 2.6, name: 'Xícara de café', hint: 'Café quentinho.' },
+  headphones: { from: [.3, 4, 3], at: [0, .3, -.3], w: 3.6, name: 'Fones', hint: 'Fones' }
+};
+
+const load = await (async () => {
+  let renderer;
+  try { renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true }); } catch (e) { fail('Este navegador não conseguiu abrir gráficos 3D.'); throw e; }
+  try {
+    const r = await fetch('desk.glb'); if (!r.ok) throw new Error('HTTP ' + r.status);
+    const total = 6611688, rd = r.body.getReader(), parts = []; let got = 0;
+    for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); got += value.length; $('bar').style.backgroundSize = Math.min(100, got / total * 100) + '% 100%'; }
+    const tl = new THREE.TextureLoader(), list = await (await fetch('stickers.json')).json(), info = await (await fetch('conteudo.json')).json(), icones = await (await fetch('icones.json')).json();
+    await Promise.all(['700 40px Caveat', '400 40px Archivo', '700 40px Archivo', '900 40px Archivo', '400 40px "Covered By Your Grace"', '600 40px Caveat', '700 40px "Pixelify Sans"', '400 40px "Space Mono"', '700 40px "Space Mono"'].map(f => document.fonts.load(f, 'ãçé').catch(() => 0)));
+    const AO = ['laptop', 'folder', 'phone', 'coffee', 'headphones', 'tools'];
+    const [g, ao, ...pics] = await Promise.all([new GLTFLoader().parseAsync(await new Blob(parts).arrayBuffer(), ''), Promise.all(AO.map(k => tl.loadAsync('ao_' + k + '.jpg'))), ...list.map(s => tl.loadAsync(s.arquivo))]);
+    const desenhos = await Promise.all([info.cracha.frente.foto, info.cracha.verso.desenho, info.celular.fundo].map(async u => (await tl.loadAsync(u)).image));
+    const mapaTelas = await (await fetch('telas.json')).json();
+    return { info, mapaTelas, icones, desenhos, model: g.scene, aoTex: Object.fromEntries(AO.map((k, i) => [k, ao[i]])), renderer, stickers: list.map((s, i) => ({ ...s, img: pics[i].image })) };
+  } catch (e) { fail('Não deu para carregar a mesa. Recarregue a página.'); throw e; }
+})();
+const { info, mapaTelas, icones, desenhos, model, aoTex, renderer, stickers } = load;
+
+renderer.setPixelRatio(Math.min(devicePixelRatio, small ? 1.5 : 2));
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
+const scene = new THREE.Scene(); scene.background = new THREE.Color('#120c09');
+
+// ambiente refletido: quarto escuro, luminária quente à esquerda e janela fria ao fundo
+{ const env = new THREE.Scene(), box = (c, i, sx, sy, p) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(sx, sy), new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(i), side: THREE.DoubleSide })); m.position.set(...p); m.lookAt(0, 0, 0); env.add(m); };
+  env.add(new THREE.Mesh(new THREE.SphereGeometry(30, 32, 16), new THREE.MeshBasicMaterial({ color: '#0c0c10', side: THREE.BackSide })));
+  box('#fff0e2', 4.5, 6, 6, [-13, 8, -7]); box('#8fb0dc', 2.6, 6, 9, [15, 7, -8]); box('#8fb0dc', 1.3, 14, 1.2, [3, 9, -17]); box('#1c1a20', 1, 40, 40, [0, -6, 0]); box('#e8dcd8', .5, 9, 5, [-4, 10, 14]);
+  box('#d9dbe2', .7, 11, 9, [1, 15, 2]); box('#d9dbe2', 1.5, 16, 8, [0, 11, -11]);
+  scene.environment = new THREE.PMREMGenerator(renderer).fromScene(env, .025).texture; scene.environmentIntensity = .7; }
+const cam = new THREE.PerspectiveCamera(30, 1, .8, 90);
+
+// a luminária é uma área: várias luzes vizinhas somadas dão a penumbra macia
+const lamps = [], LN = small ? 4 : 7;
+for (let i = 0; i < LN; i++) {
+  const a = i / LN * Math.PI * 2, l = new THREE.SpotLight('#fff3ea', 520 / LN, 0, .62, 1, 2); l.position.set(-5 + Math.cos(a) * 1.7, 10.4, -3 + Math.sin(a) * 1.7); l.target.position.set(-.5, 0, .3);
+  l.castShadow = true; l.shadow.mapSize.setScalar(small ? 1024 : 2048); l.shadow.camera.near = 3; l.shadow.camera.far = 24; l.shadow.bias = -.0006; l.shadow.normalBias = .012; l.shadow.radius = small ? 5 : 9; scene.add(l, l.target); lamps.push(l);
+}
+const moon = new THREE.DirectionalLight('#c3d0ea', .5); moon.position.set(7, 6, 6); scene.add(moon, new THREE.HemisphereLight('#dfe3f0', '#3a3440', .85));
+
+const pick3d = [];
+model.updateMatrixWorld(true);
+model.traverse(o => {
+  if (!o.isMesh) return;
+  const m = o.material, n = m.name; o.castShadow = !/vinyl|screen|liquid/.test(n); o.receiveShadow = true;
+  for (const k of ['map', 'normalMap', 'roughnessMap']) if (m[k]) m[k].anisotropy = renderer.capabilities.getMaxAnisotropy();
+  if (n === 'coffee_liquid') { m.clearcoat = 0; m.roughness = .22; m.specularIntensity = .18; }
+  if (/vinyl/.test(n)) { m.transparent = true; m.opacity = n === 'vinyl' ? .035 : .3; m.depthWrite = false; m.envMapIntensity = 2.4; o.renderOrder = 3; }
+  if (/screen/.test(n)) { m.emissiveIntensity = n === 'screen' ? 1.05 : 1.1; m.envMapIntensity = .5; }
+  if (n === 'key_red') { m.emissive.set('#ff1420'); m.emissiveIntensity = .55; }
+  if (/nitro_black|nitro_deck|gloss_black|hp_|lanyard|rubber|badge_card|sheet|card_|note|felt/.test(n)) m.specularIntensity = /gloss|nitro/.test(n) ? .6 : .3;
+  pick3d.push(o);
+});
+scene.add(model);
+// sombra de contato de cada objeto, assada no Blender
+const contact = {};
+for (const k in aoTex) { const m = new THREE.Mesh(new THREE.PlaneGeometry(5.4, 4.6).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#030203', alphaMap: aoTex[k], transparent: true, opacity: .7, depthWrite: false, toneMapped: false })); m.renderOrder = k === 'tools' ? 0 : 1; scene.add(m); contact[k] = m; }
+
+const OBJ = Object.keys(VIEWS).filter(k => VIEWS[k].name), G = Object.fromEntries(OBJ.map(k => [k, model.getObjectByName(k)])), node = n => model.getObjectByName(n);
+const lany = node('lanyard'), lid = node('lid'), cover = node('cover'), papers = [0, 1, 2, 3, 4, 5].map(i => node('paper' + i));
+const base = {}; papers.forEach((p, i) => base['paper' + i] = { p: p.position.clone(), q: p.quaternion.clone() });
+
+// adesivos da tampa: PNGs já recortados com a borda branca; posição, tamanho e giro vêm do stickers.json
+for (const s of stickers) {
+  const { width: w, height: h } = s.img, k = s.tamanho / Math.max(w, h), t = new THREE.Texture(s.img); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.needsUpdate = true;
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w * k, h * k), new THREE.MeshPhysicalMaterial({ map: t, color: '#e6e3e6', transparent: true, alphaTest: .05, roughness: .5, clearcoat: .25, clearcoatRoughness: .35 }));
+  m.rotation.set(-Math.PI / 2, 0, rad(s.giro)); m.position.set(s.x, .0815 + s.camada * .0001, 1.1 - s.y); m.renderOrder = 2 + s.camada * .01; m.receiveShadow = true; lid.add(m); pick3d.push(m);
+}
+
+const [fotoF, fotoV, fundoTela] = desenhos;
+// textos desenhados a partir do conteudo.json
+const SANS = 'Archivo,system-ui,sans-serif';
+function paint(matName, w, h, draw) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); let mat; model.traverse(o => { if (o.material?.name === matName) mat = o.material; });
+  const old = mat.map || mat.emissiveMap; draw(x, old.image); const t = new THREE.CanvasTexture(c); t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+  if (mat.map) mat.map = t; if (mat.emissiveMap) mat.emissiveMap = t; mat.needsUpdate = true;
+}
+const wrap = (x, t, w) => { const out = []; let l = ''; for (const p of t.split(' ')) { if (l && x.measureText(l + ' ' + p).width > w) { out.push(l); l = p; } else l = l ? l + ' ' + p : p; } return [...out, l]; };
+const SH = [[1.5, 2.28], [1.5, 2.28], [1.5, 2.28], [1.1, 2.15], [2.6, 1.5], [1.35, 1.12]]; // largura e altura de cada folha no modelo
+const MAO = '"Covered By Your Grace",Caveat,cursive', LETRA = 'Caveat,cursive', TINTA = '#1f1a24', zonas = {};
+// rabiscos à caneta, numa caixa de 100 x 100
+const RABISCO = {
+  janela: ['#1f1a24', 'M8 16h84v66H8zM8 34h84M17 25h3M26 25h3M35 25h3', '#c2356c', 'M50 72C28 58 34 42 50 52C66 42 72 58 50 72z'],
+  balao: ['#1f1a24', 'M50 12C20 12 6 28 8 46C10 62 24 72 40 72L32 90L58 72C80 72 94 60 92 42C90 24 76 12 50 12z', '#c2356c', 'M30 44h2M49 44h2M68 44h2'],
+  capelo: ['#1f1a24', 'M4 40L50 20L96 40L50 60zM24 50V72C38 84 62 84 76 72V50', '#7a3fa8', 'M96 40V70M90 82L96 70L102 82'],
+  brilhos: ['#1f1a24', 'M40 10C42 36 48 42 74 44C48 46 42 52 40 78C38 52 32 46 6 44C32 42 38 36 40 10z', '#c2356c', 'M80 62C81 74 84 77 96 78C84 79 81 82 80 94C79 82 76 79 64 78C76 77 79 74 80 62z']
+};
+const rabisco = (x, n, X, Y, k) => { x.save(); x.translate(X, Y); x.scale(k, k); x.lineCap = x.lineJoin = 'round'; const r = RABISCO[n]; for (let i = 0; i < r.length; i += 2) { x.strokeStyle = r[i]; x.lineWidth = i ? 5 : 3.6; x.stroke(new Path2D(r[i + 1])); } x.restore(); };
+// link escrito à mão com marca-texto; guarda a área clicável da folha
+function linkMao(x, folha, l, X, Y, px) {
+  x.font = `400 ${px}px ${MAO}`; const w = x.measureText(l.texto).width, W = x.canvas.width, H = x.canvas.height; x.fillStyle = '#ee7fa866'; x.fillRect(X - 18, Y - px * .74, w + px * 1.35, px * .5); x.fillRect(X - 8, Y - px * .4, w + px * 1.3, px * .56);
+  x.fillStyle = x.strokeStyle = TINTA; x.fillText(l.texto, X, Y); x.lineWidth = px * .06; x.lineCap = 'round'; const a = X + w + px * .2, b = Y - px * .28; x.beginPath(); x.moveTo(a, b); x.lineTo(a + px * .62, b); x.moveTo(a + px * .4, b - px * .2); x.lineTo(a + px * .62, b); x.lineTo(a + px * .4, b + px * .2); x.stroke();
+  (zonas[folha] ||= []).push({ a: (X - 30) / W, b: (Y - px) / H, c: (a + px * .9) / W, d: (Y + px * .4) / H, vai: l.vai }); return w + px * 1.9;
+}
+info.folhas.forEach((f, i) => paint('sheet' + (i + 1), 1050, SH[i][1] / SH[i][0] * 1050, (x, img) => {
+  const H = x.canvas.height; x.drawImage(img, 0, 0, 1050, H); const L = i === 2 ? 120 : 70, W = 980 - L;
+  const run = (s, dry) => { let y = 265; const put = (t, font, lh) => { x.font = font; x.fillStyle = TINTA; for (const l of wrap(x, t, y < 400 ? W - 190 : W)) { if (!dry) x.fillText(l, L, y); y += lh; } };
+    for (const b of f.blocos) { put(b.t, `400 ${62 * s}px ${MAO}`, 58 * s); if (b.s) put(b.s, `600 ${43 * s}px ${LETRA}`, 48 * s); if (b.p) put(b.p, `600 ${47 * s}px ${LETRA}`, 48 * s); y += 36 * s; } return y; };
+  let s = 1.5; while (s > .6 && run(s, true) > H - 30) s -= .03;
+  x.fillStyle = TINTA; x.font = `400 138px ${MAO}`; x.fillText(f.titulo, L, 138); rabisco(x, f.rabisco, 830, 130, 1.6); run(s, false);
+}));
+paint('sheet5', 2080, 1200, (x, img) => {
+  const A = info.apresentacao; x.drawImage(img, 0, 0, 2080, 1200); x.fillStyle = '#d9608f88'; x.fillRect(196, 0, 5, 1200); x.fillStyle = '#4b2f6d'; for (const y of [210, 600, 990]) { x.beginPath(); x.arc(95, y, 32, 0, 7); x.fill(); }
+  x.fillStyle = TINTA; x.font = `600 66px ${LETRA}`; x.fillText(A.antes, 250, 130); x.font = `400 188px ${MAO}`; x.fillText(A.titulo, 244, 300, 1130); x.fillRect(244, 326, 1080, 7);
+  x.font = `600 76px ${LETRA}`; let y = 424; for (const p of A.texto.split(' ').reduce((o, p) => { const l = o[o.length - 1], t = l ? l + ' ' + p : p; if (x.measureText(t).width > (o.length < 6 ? 1130 : 1740)) o.push(p); else o[o.length - 1] = t; return o; }, [''])) { x.fillText(p, 250, y); y += 86; }
+  let X = 260; for (const l of A.links) X += linkMao(x, 'paper4', l, X, 1100, 104);
+  rabisco(x, 'brilhos', 1780, 940, 1.7);
+  x.save(); x.translate(1700, 380); x.rotate(.09); x.shadowColor = '#0008'; x.shadowBlur = 34; x.shadowOffsetY = 14; x.fillStyle = '#fbf8f6'; x.fillRect(-270, -310, 540, 650); x.shadowColor = 'transparent'; const g = x.createLinearGradient(0, -270, 0, 200); g.addColorStop(0, '#e9a3c0'); g.addColorStop(1, '#8b62b4'); x.fillStyle = g; x.fillRect(-234, -274, 468, 490);
+  const k = Math.min(430 / fotoF.width, 470 / fotoF.height); x.drawImage(fotoF, -fotoF.width * k / 2, -264, fotoF.width * k, fotoF.height * k); x.fillStyle = TINTA; x.textAlign = 'center'; x.font = `600 74px ${LETRA}`; x.fillText(A.legenda, 0, 300);
+  x.strokeStyle = '#8d8d95'; x.lineWidth = 9; x.lineCap = 'round'; x.stroke(new Path2D('M120-250V-370C120-410 180-410 180-370V-220C180-190 138-190 138-220V-345')); x.restore();
+});
+paint('sheet6', 1080, 896, (x, img) => {
+  const A = info.convite; x.drawImage(img, 0, 0, 1080, 896); x.fillStyle = TINTA; x.font = `400 210px ${MAO}`; x.fillText(A.titulo, 80, 240); x.font = `600 86px ${LETRA}`; wrap(x, A.texto, 900).forEach((l, i) => x.fillText(l, 84, 370 + i * 92)); linkMao(x, 'paper5', A.link, 90, 790, 122);
+});
+paint('note', 512, 512, (x, img) => { x.fillStyle = '#efe09a'; x.fillRect(0, 0, 512, 512); x.fillStyle = '#2a2430'; x.font = '700 124px Caveat,cursive'; x.textAlign = 'center'; wrap(x, info.bilhete, 380).forEach((l, i) => x.fillText(l, 256, 285 + i * 112)); });
+// crachá: frente e verso desenhados em pixel, com os textos e os desenhos do conteudo.json
+const ROSA = '#f0a3bd', CLARO = '#f6e9ee', FUNDO = '#1b181c', PIX = '"Pixelify Sans",monospace', MONO = '"Space Mono",monospace';
+const ICONE = { coracao: '.##.##.|#######|#######|.#####.|..###..|...#...', brilho: '...#...|...#...|..###..|#######|..###..|...#...|...#...', mais: '.#.|###|.#.', xis: '#.#|.#.|#.#', ponto: '###|#.#|###', estrela: '...#...|..###..|#######|.#####.|.##.##.|.#...#.' };
+const icone = (x, n, X, Y, p, cor) => { x.fillStyle = cor; ICONE[n].split('|').forEach((l, j) => [...l].forEach((c, i) => { if (c === '#') x.fillRect(X + i * p, Y + j * p, p, p); })); };
+const barras = (x, t, X, Y, W, H) => { x.fillStyle = ROSA; const bits = [...t].map(c => c.charCodeAt(0).toString(2).padStart(8, '0')).join(''), u = W / bits.length; [...bits].forEach((b, i) => { if (b === '1' || i % 8 === 0) x.fillRect(X + i * u, Y, u * 1.05, H); }); };
+const cabe = (x, t, X, Y, W, font, px, cor) => { x.fillStyle = cor; do x.font = font.replace('$', px); while (x.measureText(t).width > W && --px > 12); x.fillText(t, X, Y); return px; };
+const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+function pontilhado(x, img, X, Y, W, H, p) {
+  const nx = Math.floor(W / p), ny = Math.floor(H / p), c = document.createElement('canvas'); c.width = nx; c.height = ny; const g = c.getContext('2d', { willReadFrequently: true }), k = Math.min(nx / img.width, ny / img.height), w = img.width * k, h = img.height * k; g.imageSmoothingQuality = 'high'; g.drawImage(img, (nx - w) / 2, (ny - h) / 2, w, h); const d = g.getImageData(0, 0, nx, ny).data;
+  for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const o = (j * nx + i) * 4; if (d[o + 3] < 128) continue; const l = (d[o] * .3 + d[o + 1] * .59 + d[o + 2] * .11) / 255, b = (BAYER[(j % 4) * 4 + i % 4] + .5) / 16; if (l < .2) continue; if (l > .8) x.fillStyle = CLARO; else if (l > .42 || l * 1.1 > b) x.fillStyle = ROSA; else continue; x.fillRect(X + i * p, Y + j * p, p - 1, p - 1); }
+}
+const moldura = (x, X, Y, W, H, l = 4) => { x.strokeStyle = ROSA; x.lineWidth = l; x.strokeRect(X, Y, W, H); };
+const { frente: F, verso: VS } = info.cracha;
+paint('badge_card', 1736, 1204, x => {
+  x.fillStyle = FUNDO; x.fillRect(0, 0, 1736, 1204);
+  moldura(x, 70, 70, 490, 610); pontilhado(x, fotoF, 82, 82, 466, 586, 5);
+  cabe(x, F.codigo, 68, 762, 400, `700 $px ${MONO}`, 74, CLARO); cabe(x, F.area, 70, 826, 400, `400 $px ${MONO}`, 40, ROSA); icone(x, 'coracao', 500, 712, 8, ROSA); icone(x, 'brilho', 502, 786, 7, ROSA);
+  cabe(x, F.titulo, 618, 180, 860, `700 $px ${PIX}`, 172, ROSA); icone(x, 'brilho', 1520, 78, 11, CLARO); icone(x, 'mais', 1628, 78, 8, ROSA); icone(x, 'ponto', 1624, 142, 8, ROSA);
+  moldura(x, 620, 232, 470, 92); cabe(x, F.etiqueta, 648, 298, 300, `700 $px ${MONO}`, 56, CLARO); icone(x, 'estrela', 1010, 256, 7, ROSA); barras(x, F.etiqueta + F.codigo, 1130, 232, 536, 92);
+  moldura(x, 620, 356, 1046, 122); cabe(x, F.nome, 652, 438, 980, `700 $px ${MONO}`, 74, CLARO);
+  moldura(x, 620, 510, 640, 330); F.linhas.forEach((l, i) => cabe(x, l, 652, 628 + i * 118, 580, `700 $px ${PIX}`, 96, i ? CLARO : ROSA));
+  moldura(x, 1292, 510, 374, 330); pontilhado(x, fotoV, 1312, 528, 334, 294, 6);
+  x.fillStyle = ROSA; x.fillRect(0, 890, 1736, 150); const ns = Object.keys(ICONE); for (let i = 0; i < 17; i++) icone(x, ns[(i * 5 + (i >> 1)) % ns.length], 52 + i * 98, 918 + (i * 37) % 58, 6, FUNDO);
+  x.beginPath(); x.moveTo(70, 1082); x.lineTo(126, 1082); x.lineTo(126, 1138); x.fillStyle = ROSA; x.fill(); cabe(x, F.rodape, 156, 1132, 800, `700 $px ${MONO}`, 52, CLARO);
+  x.textAlign = 'right'; F.miudo.forEach((l, i) => cabe(x, l, 1666, 1098 + i * 46, 640, `400 $px ${MONO}`, 34, ROSA)); x.textAlign = 'left';
+});
+paint('badge_back', 1736, 1204, x => {
+  x.fillStyle = FUNDO; x.fillRect(0, 0, 1736, 1204); pontilhado(x, fotoV, 90, 80, 480, 640, 6);
+  [['brilho', 74, 76, 8], ['mais', 560, 92, 7], ['coracao', 548, 640, 7], ['xis', 80, 520, 7], ['ponto', 566, 380, 6], ['estrela', 78, 660, 7], ['brilho', 1580, 300, 9], ['coracao', 1590, 440, 8], ['mais', 1500, 392, 7], ['brilho', 1250, 950, 8], ['coracao', 1400, 940, 8], ['xis', 1540, 956, 8], ['mais', 1640, 940, 7]].forEach(([n, X, Y, p], i) => icone(x, n, X, Y, p, i % 3 ? ROSA : CLARO));
+  x.fillStyle = ROSA; for (const y of [70, 512, 878]) x.fillRect(660, y, 1006, 12);
+  VS.titulo.forEach((l, i) => cabe(x, l, 658, 250 + i * 172, i ? 900 : 1000, `700 $px ${PIX}`, 176, i ? ROSA : CLARO));
+  VS.campos.forEach(([a, b], i) => { const y = 612 + i * 98; cabe(x, a, 660, y, 200, `400 $px ${MONO}`, 42, ROSA); cabe(x, b, 880, y, 786, `700 $px ${MONO}`, 46, CLARO); });
+  moldura(x, 70, 800, 510, 330, 10); moldura(x, 92, 822, 466, 286, 4); x.textAlign = 'center'; cabe(x, VS.selo[0], 325, 968, 400, `700 $px ${PIX}`, 124, CLARO); cabe(x, VS.selo[1], 325, 1050, 400, `400 $px ${PIX}`, 66, ROSA); x.textAlign = 'left';
+  barras(x, VS.usuario, 660, 930, 500, 140); cabe(x, VS.usuario, 662, 1124, 500, `700 $px ${MONO}`, 46, ROSA); x.textAlign = 'right'; cabe(x, VS.lugar, 1666, 1124, 460, `700 $px ${PIX}`, 104, CLARO); x.textAlign = 'left';
+});
+// notebook: navegador com uma aba por projeto; cada página é desenhada inteira uma vez e a tela mostra o trecho rolado
+let monitorMat; model.traverse(o => { if (o.material?.name === 'screen') monitorMat = o.material; });
+const monC = document.createElement('canvas'); monC.width = small ? 1400 : 2048; monC.height = Math.round(monC.width * 1.92 / 3.38); const monT = new THREE.CanvasTexture(monC); monT.flipY = false; monT.colorSpace = THREE.SRGBColorSpace; monT.anisotropy = 16; if (monitorMat.map) monitorMat.map = null; monitorMat.color.set('#000'); monitorMat.emissiveMap = monT; monitorMat.needsUpdate = true;
+const nav = { aba: 0, w: 0, h: 0, topo: 0, base: 0, sobre: null, abas: info.projetos.map(() => ({ y: 0, t: 0 })), sujo: true, minuto: '' };
+const pilula = (x, X, Y, w, h, cor) => { x.fillStyle = cor; x.beginPath(); x.roundRect(X, Y, w, h, h / 2); x.fill(); };
+const seta = (x, X, Y, t, cor) => { x.strokeStyle = cor; x.lineWidth = t * .14; x.lineCap = x.lineJoin = 'round'; x.beginPath(); x.moveTo(X, Y + t); x.lineTo(X + t, Y); x.moveTo(X + t * .25, Y); x.lineTo(X + t, Y); x.lineTo(X + t, Y + t * .75); x.stroke(); };
+// projeto com site no ar: a aba mostra a captura da página inteira, com os links dela clicáveis
+function paginaReal(p) {
+  const arq = p.telas[nav.w < 1100 ? 'estreita' : 'larga'], m = mapaTelas[arq], k = nav.w / m.larg, im = new Image(), pag = { c: null, alt: m.alt * k, zonas: m.links.map(l => ({ a: l.r[0] * k, b: l.r[1] * k, c: (l.r[0] + l.r[2]) * k, d: (l.r[1] + l.r[3]) * k, url: l.url, vai: l.url ? undefined : l.y * k })) };
+  im.onload = () => { pag.c = im; nav.sujo = true; }; im.src = arq; return pag;
+}
+function paginaDe(p) {
+  if (p.telas) return paginaReal(p);
+  const W = nav.w, vis = nav.base - nav.topo, meio = W / 2, L = Math.min(1180, W - 90), { fundo, texto, destaque } = p.cores, g = p.pagina, larga = W > 1100, zonas = [];
+  const desenha = x => { zonas.length = 0; x.textAlign = 'center'; x.textBaseline = 'alphabetic';
+    const linhas = (t, font, y, lh, cor, w = L) => { x.font = font; x.fillStyle = cor; for (const l of wrap(x, t, w)) { x.fillText(l, meio, y); y += lh; } return y; };
+    const titulo = (t, y, k) => { x.fillStyle = texto; x.font = `850 ${k}px ${SANS}`; x.fillText(t[0], meio, y, L); x.fillStyle = destaque; x.font = `700 ${k * 1.18}px ${LETRA}`; x.fillText(t[1], meio, y + k * 1.02, L); return y + k * 1.02; };
+    const botao = (t, y, h, pequeno) => { x.font = `700 ${h * .42}px ${SANS}`; const w = x.measureText(t).width + h * 1.9, X = pequeno ? W - 50 - w : meio - w / 2; pilula(x, X, y, w, h, texto); x.fillStyle = fundo[1]; x.textAlign = 'left'; x.fillText(t, X + h * .55, y + h * .65); seta(x, X + w - h * .85, y + h * .36, h * .28, fundo[1]); x.textAlign = 'center'; zonas.push({ a: X, b: y, c: X + w, d: y + h, url: p.url }); };
+    // abertura
+    x.textAlign = 'left'; x.fillStyle = texto; x.font = `850 34px ${SANS}`; x.fillText(p.nome, 50, 66); x.textAlign = 'center'; if (p.url && larga) botao('Abrir o site', 28, 50, true);
+    const px = larga ? 13 : 11, bits = ICONE[p.icone].split('|'), k = larga ? 104 : 74; let y = larga ? 96 : 92; icone(x, p.icone, meio - bits[0].length * px / 2, y, px, destaque); y = titulo(g.titulo, y + bits.length * px + k * 1.05, k); y = linhas(p.resumo, `500 30px ${SANS}`, y + 62, 40, texto);
+    if (g.botao && p.url) { botao(g.botao, y - 4, 68); y += 92; }
+    y += 34; const cw = L / 3; g.fatos.forEach(([a, b], i) => { const X = meio - L / 2 + cw * (i + .5); x.fillStyle = destaque; x.font = `800 ${larga ? 36 : 27}px ${SANS}`; x.fillText(a, X, y, cw - 24); x.fillStyle = texto; x.globalAlpha = .82; x.font = `500 ${larga ? 23 : 19}px ${SANS}`; wrap(x, b, cw - 30).forEach((l, n) => x.fillText(l, X, y + 34 + n * 25)); x.globalAlpha = 1; if (i) { x.fillStyle = texto + '44'; x.fillRect(X - cw / 2, y - 28, 1.5, 66); } });
+    y = Math.max(y + 130, vis) + 90;
+    for (const s of g.secoes) {
+      const q = larga ? 84 : 62; y = titulo(s.titulo, y + q, q); y = linhas(s.texto, `500 30px ${SANS}`, y + 62, 41, texto, Math.min(L, 980)) + 24;
+      if (s.tipo === 'fluxo') { // caminho de etapas, em linha na tela larga e em coluna na estreita
+        const n = s.itens.length; if (larga) { const w = L / n, bw = w - 46; s.itens.forEach((t, i) => { const X = meio - L / 2 + i * w + 23; x.fillStyle = texto + '1f'; x.strokeStyle = destaque; x.lineWidth = 2.5; x.beginPath(); x.roundRect(X, y, bw, 150, 24); x.fill(); x.stroke(); x.fillStyle = destaque; x.font = `700 30px ${MONO}`; x.fillText(i + 1, X + bw / 2, y + 48); x.fillStyle = texto; x.font = `700 27px ${SANS}`; const ls = wrap(x, t, bw - 20); ls.forEach((l, m) => x.fillText(l, X + bw / 2, y + (ls.length > 1 ? 88 : 102) + m * 31)); if (i) { x.strokeStyle = destaque; x.lineWidth = 4; x.lineCap = 'round'; x.beginPath(); x.moveTo(X - 37, y + 75); x.lineTo(X - 10, y + 75); x.moveTo(X - 19, y + 66); x.lineTo(X - 10, y + 75); x.lineTo(X - 19, y + 84); x.stroke(); } }); y += 150; }
+        else s.itens.forEach((t, i) => { x.fillStyle = texto + '1f'; x.strokeStyle = destaque; x.lineWidth = 2.5; x.beginPath(); x.roundRect(meio - 230, y, 460, 68, 20); x.fill(); x.stroke(); x.fillStyle = texto; x.font = `700 29px ${SANS}`; x.fillText(i + 1 + '. ' + t, meio, y + 44, 430); y += 68; if (i < s.itens.length - 1) { x.fillStyle = destaque; x.fillRect(meio - 2, y, 4, 24); y += 24; } });
+      } else if (s.tipo === 'cartoes') { const c = larga ? 3 : 1, w = L / c, bw = w - 26, h = larga ? 214 : 138; s.itens.forEach(([a, b], i) => { const X = meio - L / 2 + (i % c) * w + 13, Y = y + Math.floor(i / c) * (h + 20); x.fillStyle = texto + '18'; x.beginPath(); x.roundRect(X, Y, bw, h, 26); x.fill(); x.textAlign = 'left'; x.fillStyle = destaque; x.font = `800 34px ${SANS}`; x.fillText(a, X + 32, Y + 58, bw - 60); x.fillStyle = texto; x.font = `500 26px ${SANS}`; wrap(x, b, bw - 60).forEach((l, m) => x.fillText(l, X + 32, Y + 102 + m * 34)); x.textAlign = 'center'; }); y += Math.ceil(s.itens.length / c) * (h + 20) - 20;
+      } else if (s.tipo === 'etiquetas') { x.font = `700 28px ${SANS}`; const rs = [[]]; let w = 0; for (const t of s.itens) { const a = x.measureText(t).width + 56; if (w + a > Math.min(L, 980)) { rs.push([]); w = 0; } rs[rs.length - 1].push([t, a]); w += a + 16; } for (const r of rs) { let X = meio - (r.reduce((o, [, a]) => o + a + 16, -16)) / 2; for (const [t, a] of r) { x.strokeStyle = destaque; x.lineWidth = 2.5; x.beginPath(); x.roundRect(X, y, a, 60, 30); x.stroke(); x.fillStyle = texto; x.fillText(t, X + a / 2, y + 40); X += a + 16; } y += 78; } y -= 18;
+      }
+      y += 150;
+    }
+    if (p.url) { botao(g.botao, y - 30, 76); y += 60; } return y + 70; };
+  const c = document.createElement('canvas'), x = c.getContext('2d'); c.width = c.height = 8; const alt = Math.ceil(desenha(x)), e = monC.width / nav.w; c.width = monC.width; c.height = Math.min(8000, Math.ceil(alt * e)); x.scale(e, e);
+  const f = x.createLinearGradient(0, 0, 0, alt); f.addColorStop(0, fundo[0]); f.addColorStop(1, fundo[1]); x.fillStyle = f; x.fillRect(0, 0, W, alt); desenha(x); return { c, alt, zonas };
+}
+function medeTela() { const w = innerWidth / innerHeight < .8 ? 860 : 1600; if (w === nav.w) return; nav.w = w; nav.h = w * 1.92 / 3.38; const f = w < 1100 ? .86 : 1; nav.topo = 96 * f; nav.base = nav.h - 50 * f; nav.f = f; nav.abas.forEach((a, i) => { a.pag = paginaDe(info.projetos[i]); a.y = a.t = 0; }); nav.sujo = true; }
+function pintaMonitor() {
+  const x = monC.getContext('2d'), e = monC.width / nav.w, { w: W, h: H, topo: T, base: B, f } = nav, A = nav.abas[nav.aba], p = info.projetos[nav.aba], vis = B - T; x.setTransform(e, 0, 0, e, 0, 0); nav.zonas = [];
+  x.fillStyle = p.cores.fundo[1]; x.fillRect(0, T, W, vis); if (A.pag.c) { const q = A.pag.c.width / W; x.imageSmoothingQuality = 'high'; x.drawImage(A.pag.c, 0, A.y * q, W * q, vis * q, 0, T, W, vis); }
+  for (const z of A.pag.zonas) nav.zonas.push({ a: z.a, b: Math.max(T, z.b - A.y + T), c: z.c, d: Math.min(B, z.d - A.y + T), url: z.url, vai: z.vai });
+  // barra de rolagem
+  const r = vis / A.pag.alt; x.fillStyle = '#0003'; x.fillRect(W - 14, T, 14, vis); pilula(x, W - 11, T + 4 + (vis - 8) * (A.y / A.pag.alt), 8, (vis - 8) * r, p.cores.barra || p.cores.destaque);
+  // abas
+  x.fillStyle = '#17141b'; x.fillRect(0, 0, W, T); x.textAlign = 'left'; const aw = Math.min(250, (W - 190) / info.projetos.length);
+  info.projetos.forEach((q, i) => { const X = 16 + i * (aw + 6), on = i === nav.aba; if (on || nav.sobre === 'aba' + i) { x.fillStyle = on ? '#352e3d' : '#262130'; x.beginPath(); x.roundRect(X, 7 * f, aw, 41 * f + (on ? 6 : 0), [12, 12, on ? 0 : 12, on ? 0 : 12]); x.fill(); } x.fillStyle = q.cores.fundo[0]; x.beginPath(); x.roundRect(X + 13, 14 * f, 27 * f, 27 * f, 7); x.fill(); const bw = ICONE[q.icone].split('|')[0].length; icone(x, q.icone, X + 13 + 13.5 * f - bw * 1.25, 14 * f + 13.5 * f - 7.5, 2.5, q.cores.destaque); x.fillStyle = on ? '#fff' : '#b9adc4'; x.font = `600 ${22 * f}px ${SANS}`; x.fillText(q.nome, X + 50 * f, 36 * f, aw - 60); nav.zonas.push({ a: X, b: 0, c: X + aw, d: 48 * f, aba: i }); });
+  x.strokeStyle = '#b9adc4'; x.lineWidth = 2; x.lineCap = 'round'; const jx = W - 118, jy = 27 * f; x.beginPath(); x.moveTo(jx, jy); x.lineTo(jx + 14, jy); x.rect(jx + 40, jy - 7, 13, 13); x.moveTo(jx + 80, jy - 7); x.lineTo(jx + 94, jy + 7); x.moveTo(jx + 94, jy - 7); x.lineTo(jx + 80, jy + 7); x.stroke();
+  // endereço
+  x.fillStyle = '#352e3d'; x.fillRect(0, 50 * f, W, T - 50 * f); const my = 73 * f; x.strokeStyle = '#cfc4d8'; x.lineWidth = 2.4; x.beginPath(); x.moveTo(42, my); x.lineTo(24, my); x.moveTo(31, my - 7); x.lineTo(24, my); x.lineTo(31, my + 7); x.stroke(); x.globalAlpha = .4; x.beginPath(); x.moveTo(66, my); x.lineTo(84, my); x.moveTo(77, my - 7); x.lineTo(84, my); x.lineTo(77, my + 7); x.stroke(); x.globalAlpha = 1; x.beginPath(); x.arc(117, my, 8, .6, 5.6); x.stroke();
+  pilula(x, 146, my - 16 * f, W - 190, 32 * f, '#1d1923'); if (p.url) { x.strokeStyle = '#9d90ab'; x.lineWidth = 2; x.strokeRect(164, my - 2, 12, 9); x.beginPath(); x.arc(170, my - 2, 4, Math.PI, 0); x.stroke(); } x.fillStyle = '#e6dcee'; x.font = `500 ${20 * f}px ${SANS}`; x.fillText((p.url ? 'https://' : '') + p.endereco, p.url ? 188 : 166, my + 7 * f);
+  if (p.url) { x.font = `700 ${18 * f}px ${SANS}`; const t = 'Abrir o site', w = x.measureText(t).width + 58 * f, X = W - 48 - w; pilula(x, X, my - 13 * f, w, 26 * f, nav.sobre === 'site' ? '#fff' : '#f0a3bd'); x.fillStyle = '#1d1923'; x.fillText(t, X + 16 * f, my + 6 * f); seta(x, X + w - 28 * f, my - 5 * f, 10 * f, '#1d1923'); nav.zonas.push({ a: X, b: my - 16 * f, c: X + w, d: my + 16 * f, url: p.url, nome: 'site' }); }
+  // barra de tarefas, com a hora de quem visita
+  x.fillStyle = '#141018'; x.fillRect(0, B, W, H - B); const cy = (B + H) / 2; ['coracao', 'estrela', 'brilho', 'xis', 'ponto'].forEach((n, i) => { const s = 30 * f, X = W / 2 - 110 * f + i * 44 * f, c = ['#d9608f', '#8a63b8', '#3f7fc4', '#c98a3c', '#4f9d80'][i], b = ICONE[n].split('|'), px = b[0].length > 3 ? 2.5 : 4.5; x.fillStyle = c; x.beginPath(); x.roundRect(X, cy - s / 2, s, s, 8); x.fill(); icone(x, n, X + s / 2 - b[0].length * px / 2, cy - b.length * px / 2, px, '#fff'); });
+  const d = new Date(); x.textAlign = 'right'; x.fillStyle = '#e6dcee'; x.font = `600 ${17 * f}px ${SANS}`; x.fillText(d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }), W - 24, cy - 3); x.font = `500 ${15 * f}px ${SANS}`; x.fillText(d.toLocaleDateString('pt-BR'), W - 24, cy + 16 * f); x.textAlign = 'left';
+  monT.needsUpdate = true; nav.sujo = false;
+}
+const rolaPagina = (d, abs) => { const a = nav.abas[nav.aba]; a.t = THREE.MathUtils.clamp((abs ?? a.t) + d, 0, Math.max(0, a.pag.alt - (nav.base - nav.topo))); };
+const trocaAba = i => { nav.aba = (i + info.projetos.length) % info.projetos.length; nav.sujo = true; bar(); };
+const zonaTela = () => hit?.uv && hit.object.material.name === 'screen' ? nav.zonas.find(z => { const X = hit.uv.x * nav.w, Y = hit.uv.y * nav.h; return X > z.a && X < z.c && Y > z.b && Y < z.d; }) : null;
+const naTela = () => active === 'laptop' && lidOpen && hit?.object.material.name === 'screen';
+medeTela();
+
+// celular: tela apagada até passar o mouse ou tocar; a hora é a do relógio de quem visita
+let telaMat; model.traverse(o => { if (o.material?.name === 'phone_screen') telaMat = o.material; });
+const telaC = document.createElement('canvas'); telaC.width = 930; telaC.height = 2055; const telaT = new THREE.CanvasTexture(telaC); telaT.flipY = false; telaT.colorSpace = THREE.SRGBColorSpace; telaT.anisotropy = 8; if (telaMat.map) telaMat.map = null; telaMat.color.set('#000'); telaMat.emissiveMap = telaT; telaMat.needsUpdate = true;
+let minuto = '';
+function pintaTela() {
+  const d = new Date(), hora = d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }); if (hora === minuto) return; minuto = hora;
+  const x = telaC.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.drawImage(fundoTela, 0, 0, 930, 2055); x.scale(1.5, 1.5); { const s = x.createLinearGradient(0, 0, 0, 1370); s.addColorStop(0, '#3a1147d9'); s.addColorStop(.2, '#3a1147a6'); s.addColorStop(.34, '#3a114700'); s.addColorStop(.55, '#12081a00'); s.addColorStop(1, '#12081acc'); x.fillStyle = s; x.fillRect(0, 0, 620, 1370); } x.textAlign = 'center';
+  x.fillStyle = '#fff'; x.font = `600 34px ${SANS}`; const dia = d.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' }); x.fillText(dia[0].toUpperCase() + dia.slice(1), 310, 178, 540);
+  const g = x.createLinearGradient(0, 190, 0, 350); g.addColorStop(0, '#ffffff'); g.addColorStop(1, '#ffd0e2'); x.fillStyle = g; x.font = `800 176px ${SANS}`; x.shadowColor = '#2a0f3acc'; x.shadowBlur = 26; x.fillText(hora, 310, 338, 520); x.shadowColor = 'transparent'; x.textAlign = 'left';
+  zonas.phone = []; info.contatos.forEach((c, i) => { const y = 806 + i * 129, k = icones[c.icone]; x.fillStyle = '#17101fd9'; x.beginPath(); x.roundRect(24, y, 572, 118, 30); x.fill(); x.strokeStyle = '#ffffff2e'; x.lineWidth = 1.5; x.stroke();
+    x.fillStyle = k.fundo; x.beginPath(); x.roundRect(42, y + 25, 68, 68, 17); x.fill(); x.save(); x.translate(54, y + 37); x.scale(44 / 24, 44 / 24); x.fillStyle = x.strokeStyle = '#fff'; x.lineWidth = 1.7; x.lineJoin = 'round'; k.traco ? x.stroke(new Path2D(k.d)) : x.fill(new Path2D(k.d)); x.restore();
+    x.fillStyle = '#fff'; x.font = `700 32px ${SANS}`; x.fillText(c.rotulo, 128, y + 50); const w = x.measureText(c.rotulo).width; x.fillStyle = '#c9bcd6'; x.font = `500 25px ${SANS}`; x.fillText(c.texto, 140 + w, y + 50, 440 - w); x.fillStyle = '#fff'; x.font = `500 29px ${SANS}`; x.fillText(c.frase, 128, y + 92, 450);
+    zonas.phone.push({ a: 24 / 620, b: y / 1370, c: 596 / 620, d: (y + 118) / 1370, url: c.url }); });
+  x.fillStyle = '#fff'; x.beginPath(); x.roundRect(210, 1338, 200, 9, 5); x.fill(); telaT.needsUpdate = true;
+}
+pintaTela(); setInterval(() => { const m = minuto; pintaTela(); if (m !== minuto) nav.sujo = true; }, 1000);
+
+// vapor do café
+const steam = new THREE.Mesh(new THREE.PlaneGeometry(.8, 1.5), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { t: { value: 0 } },
+  vertexShader: 'varying vec2 u;void main(){u=uv;vec4 c=modelViewMatrix*vec4(0.,0.,0.,1.);vec4 up=modelViewMatrix*vec4(0.,position.y,0.,1.);gl_Position=projectionMatrix*(vec4(up.xyz,1.)+vec4(position.x,0.,0.,0.));}',
+  fragmentShader: `varying vec2 u;uniform float t;float h(vec2 p){return fract(sin(dot(p,vec2(12.98,78.23)))*43758.5);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
+  void main(){vec2 p=u;p.x+=(n(vec2(p.y*2.5-t*.35,3.))-.5)*.5*p.y;float a=n(vec2(p.x*6.,p.y*2.6-t*.5))*n(vec2(p.x*3.+4.,p.y*1.5-t*.3));a*=smoothstep(.5,.1,abs(p.x-.5))*smoothstep(0.,.18,u.y)*smoothstep(1.,.35,u.y);gl_FragColor=vec4(1.,.9,.8,a*.34);}` }));
+steam.position.set(0, 1.35, 0); steam.renderOrder = 5; G.coffee.add(steam);
+
+const badgeBody = model.getObjectByName('badge_body');
+const S = {}, spring = (k, v, f = 60, d = 13) => S[k] = { v, t: v, s: 0, f, d };
+spring('desce', 0, 26, 10.2); spring('tela', 0, 90, 19); spring('badge', 0, 30, 10); spring('flip', 0, 46, 9.5); spring('lid', 0, 30, 10.5); spring('cover', 0, 26, 9); spring('phone', 0, 50, 12); spring('coffee', 0, 110, 5); spring('headphones', 0, 45, 9); spring('offFolder', 0, 24, 9.5); spring('offBadge', 0, 24, 9.5); spring('offPhone', 0, 24, 9.5);
+let sobre = false, hit = null, lidOpen = false, active = null, clock = 0;
+const from = { pos: V(0, 7, .5), at: V(0, 0, 0), w: 7 }, drag = { x: 0, y: 0, tx: 0, ty: 0 };
+let sheet = -1; const sheetV = papers.map(() => 0);
+const link = p => { const a = document.createElement('a'); a.href = p.url; a.target = '_blank'; a.rel = 'noopener'; a.textContent = p.texto || 'Abrir ' + p.nome; return a; };
+function bar() {
+  const el = $('bar2'), k = active; el.replaceChildren(...(k === 'laptop' && lidOpen ? [...info.projetos.map((p, i) => { const b = document.createElement('button'); b.textContent = 'Aba ' + p.nome; b.setAttribute('aria-pressed', i === nav.aba); b.onclick = () => trocaAba(i); return b; }), ...info.projetos.slice(nav.aba, nav.aba + 1).filter(p => p.url).map(link)] : k === 'phone' && S.phone.t === 1 ? info.contatos.map(link) : k === 'folder' && S.cover.t && (S.desce.t > .5 || sheet >= 0) ? info.folhas.slice(0, 3).map((f, i) => { const b = document.createElement('button'); b.textContent = f.titulo; b.className = i === sheet ? 'on' : ''; b.setAttribute('aria-pressed', i === sheet); b.onclick = () => read(i); return b; }) : []));
+  const sr = k === 'phone' || k === 'laptop'; el.classList.toggle('sr', sr); $('hint').hidden = !!el.children.length && !sr; if (k === 'laptop' && lidOpen) say(info.dicas.notebook); if (k === 'folder' && S.cover.t) say(info.dicas.pasta); if (k === 'phone') say(info.dicas.celular);
+}
+const desce = v => { const a = S.desce.t > .5; S.desce.t = THREE.MathUtils.clamp(v, 0, 1); if (S.desce.t > .5 !== a) bar(); };
+const rola = () => active === 'folder' && S.cover.t;
+// link escrito numa folha ou notificação do celular
+function toca(k) { const z = hit?.uv && zonas[k]?.find(z => hit.uv.x > z.a && hit.uv.x < z.c && hit.uv.y > z.b && hit.uv.y < z.d); if (!z) return false; if (z.url) link({ url: z.url }).click(); else if (z.vai === 'papeis') desce(1); else go(z.vai); return true; }
+const read = i => { sheet = sheet === i ? -1 : i; bar(); };
+const say = t => { $('hint').textContent = t; };
+function go(k) {
+  if (k === 'folder' && active === k && sheet >= 0) return read(sheet);
+  if (k === 'tools' && active === k) k = null;
+  sheet = k === 'tools' ? 3 : -1;
+  if (k && active === k) {
+    if (k === 'laptop') lidOpen = !lidOpen; if (k === 'folder') S.cover.t = S.cover.t ? 0 : 1; if (k === 'phone') S.phone.t = S.phone.t === 1 ? 2 : 1; if (k === 'coffee') S.coffee.s += 1.4; if (k === 'badge') S.flip.t = 1 - S.flip.t;
+  } else {
+    lidOpen = k === 'laptop'; S.cover.t = +(k === 'folder'); S.phone.t = +(k === 'phone'); S.headphones.t = +(k === 'headphones'); S.badge.t = +(k === 'badge'); S.flip.t = 0; S.desce.t = 0; active = k; S.offBadge.t = +(k === 'laptop' || k === 'folder'); drag.tx = drag.ty = 0;
+  }
+  $('back').hidden = !k; say(k ? VIEWS[k].hint || info.cracha.dica : 'Arraste para olhar em volta. Clique nos objetos.'); bar();
+}
+$('back').onclick = () => go(null);
+addEventListener('keydown', e => { if (e.key === 'Escape' && active) go(null); });
+for (const k of OBJ) { const b = document.createElement('button'); b.textContent = VIEWS[k].name; b.onclick = () => go(k); $('keys').append(b); }
+
+const ray = new THREE.Raycaster(), pt = new THREE.Vector2();
+const pick = e => { pt.set(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2); ray.setFromCamera(pt, cam); hit = ray.intersectObjects(pick3d, false)[0]; let o = hit?.object; while (o && !VIEWS[o.name]) { if (active === 'folder' && S.cover.t && /^paper\d$/.test(o.name)) return o.name; o = o.parent; } return o?.name || null; };
+let down = null, hov = 0;
+cv.onpointerdown = e => { down = { x: e.clientX, y: e.clientY, tx: drag.tx, ty: drag.ty, d: S.desce.t, moved: false, tela: active === 'laptop' && lidOpen && (pick(e), naTela()) ? nav.abas[nav.aba].t : null }; cv.setPointerCapture(e.pointerId); };
+cv.onpointermove = e => {
+  if (!down) { if (e.pointerType === 'mouse' && e.timeStamp - hov > 70) { hov = e.timeStamp; const k = pick(e), z = naTela() && zonaTela(); sobre = k === 'phone'; cv.classList.toggle('hot', naTela() ? !!z : !!k); const n = z ? z.nome || (z.aba >= 0 ? 'aba' + z.aba : null) : null; if (n !== nav.sobre) { nav.sobre = n; nav.sujo = true; } } return; }
+  const dx = e.clientX - down.x, dy = e.clientY - down.y; if (Math.hypot(dx, dy) > 6) down.moved = true; if (sheet >= 0) return;
+  if (down.moved && down.tela !== null) return rolaPagina(-dy * nav.w / (innerWidth * .8), down.tela);
+  if (down.moved) { drag.tx = THREE.MathUtils.clamp(down.tx - dx / innerWidth * 1.8, -.75, .75); if (rola()) desce(down.d - dy / innerHeight * 1.5); else drag.ty = THREE.MathUtils.clamp(down.ty - dy / innerHeight * 1.2, -.35, .5); }
+};
+cv.onpointerup = e => { if (down && !down.moved) { const k = pick(e); if (naTela()) { const z = zonaTela(); if (z?.url) link({ url: z.url }).click(); else if (z && z.aba >= 0) trocaAba(z.aba); else if (z) rolaPagina(z.vai, 0); } else if (k && (/^paper[45]/.test(k) || (k === 'phone' && active === k && S.phone.t === 1)) && toca(k)) {} else if (/^paper[0-3]/.test(k)) read(+k[5]); else if (/^paper/.test(k)) {} else if (k) go(k); else if (active) go(null); } down = null; };
+cv.addEventListener('wheel', e => { if (active === 'laptop' && lidOpen) { e.preventDefault(); return rolaPagina(e.deltaY * (e.deltaMode ? 30 : 1) * 1.1); } if (!rola()) return; e.preventDefault(); if (sheet >= 0) { if (Math.abs(e.deltaY) > 8) read(sheet); return; } desce(S.desce.t + THREE.MathUtils.clamp(e.deltaY * (e.deltaMode ? 30 : 1), -160, 160) / 900); }, { passive: false });
+addEventListener('keydown', e => { const d = { ArrowDown: .25, PageDown: 1, ArrowUp: -.25, PageUp: -1 }[e.key]; if (d && rola()) desce(S.desce.t + d); if (active === 'laptop' && lidOpen) { if (d) rolaPagina(d * 700); if (e.key === 'ArrowRight') trocaAba(nav.aba + 1); if (e.key === 'ArrowLeft') trocaAba(nav.aba - 1); } });
+cv.onpointerleave = () => sobre = false;
+cv.onpointercancel = () => down = null;
+function size() { renderer.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); medeTela(); }
+addEventListener('resize', size); size();
+
+const sph = new THREE.Spherical(), off = V(0, 0, 0), at = V(0, 0, 0), q1 = new THREE.Quaternion(), I = new THREE.Quaternion(), X = V(1, 0, 0), Y = V(0, 1, 0), ZZ = V(0, 0, 1);
+// a folha em leitura ganha luz própria, porque sai do facho da luminária
+const paperMat = papers.map(p => { let m; p.traverse(o => { if (o.isMesh) m = o.material; }); m.emissive.set('#fff'); m.emissiveMap = m.map; m.emissiveIntensity = 0; m.needsUpdate = true; return m; });
+const rol = { z: 0, w: 1 }, size3 = V(1, 1, 1), q2 = new THREE.Quaternion(), tgt = V(0, 0, 0); let last = performance.now();
+const lift = (o, v, h, tilt, face) => { o.position.y += v * h; if (face) o.quaternion.slerp(I, Math.min(1, v)); o.quaternion.premultiply(q1.setFromAxisAngle(X, v * tilt)); };
+function frame(now) {
+  const dt = Math.min(.05, (now - last) / 1000); last = now; clock += dt;
+  let moving = false;
+  for (const k in S) { const s = S[k]; for (let i = 0; i < 4; i++) { const h = dt / 4; s.s += ((s.t - s.v) * s.f - s.s * s.d) * h; s.v += s.s * h; } if (calm) { s.v = s.t; s.s = 0; } if (Math.abs(s.s) > .002) moving = true; }
+  const tall = cam.aspect < .8, lay = tall ? TALL : WIDE;
+  for (const k in G) { const [x, y, z, a, e] = lay[k]; G[k].position.set(x, y, z); G[k].scale.setScalar(e); G[k].quaternion.setFromAxisAngle(Y, rad(a)); }
+  // a tampa só abre depois que a pasta saiu de cima, e a pasta só volta com a tampa fechada
+  S.lid.t = +(lidOpen && S.offFolder.v > .7); S.offFolder.t = +(active === 'laptop' || S.lid.v > .06);
+  { const b = S.offBadge.v; G.folder.position.z += S.offFolder.v * 4.6; if (!tall) { G.badge.position.x -= b * 1.75; G.badge.position.z -= b * .75; G.badge.position.y -= b * (TOP - .05); } lany.scale.y = tall ? .1 : 1 - .9 * Math.min(1, Math.max(0, b)); const g = tall ? rad(30) : 0; lany.rotation.y = g; lany.position.set(.99 * Math.sin(g), 0, -.99 * (1 - Math.cos(g))); }
+  // crachá na mão: sobe, endireita e vira sobre o próprio eixo
+  { const v = S.badge.v, f = S.flip.v; G.badge.quaternion.setFromAxisAngle(Y, rad(lay.badge[3]) * (1 - v)); G.badge.position.y += v * .45 + Math.abs(Math.sin(f * Math.PI)) * .72; badgeBody.rotation.z = f * Math.PI; }
+  { const a = nav.abas[nav.aba], d = a.t - a.y; if (Math.abs(d) > .3) { a.y += d * (calm ? 1 : 1 - Math.exp(-dt * 11)); nav.sujo = true; } if (nav.sujo) pintaMonitor(); }
+  lid.rotation.x = -Math.max(0, S.lid.v) * 1.9;
+  { const c = Math.max(0, S.cover.v); cover.rotation.x = Math.min(3.2, c * 3.1); cover.position.y = .092 - .07 * Math.min(1, c);
+    // pasta aberta: papéis espiando em volta da ficha; ao rolar, cada um desce e se espalha no fim da pasta
+    const A = [[.02, .92, -.03], [-1.02, 1.36, .05], [1.02, 1.42, -.05], null, [0, .6, -.03], [.05, 1.72, -.02]], B = tall ? [[-.8, 5.35, .03], [-.8, 2.9, -.03], [.8, 2.95, .03], null, [0, .6, -.03], [.84, 4.35, -.07]] : [[0, 3.16, -.035], [-1.44, 3.0, .035], [1.52, 3.06, .03], null, [0, .6, -.03], [2.78, 3.42, -.12]], CAMADA = [0, 1, 2, 0, 5, 3];
+    const q = THREE.MathUtils.smoothstep(c, .8, .985); // os papéis só se mexem com a capa já deitada
+    papers.forEach((p, i) => { const b = base['paper' + i]; if (!A[i]) { p.position.copy(b.p); p.quaternion.copy(b.q); return; } const e = THREE.MathUtils.smoothstep(S.desce.v * q * 1.36 - CAMADA[i] * .1, 0, 1), m = (n, d) => THREE.MathUtils.lerp(A[i][n], B[i][n], e) * q + d * (1 - q);
+      p.position.set(m(0, b.p.x), THREE.MathUtils.lerp(b.p.y, .1 + CAMADA[i] * .016 + e * .05, q) + Math.sin(Math.PI * q) * .1 * (CAMADA[i] > 2), m(1, b.p.z)); p.quaternion.copy(b.q).slerp(q1.setFromAxisAngle(Y, THREE.MathUtils.lerp(A[i][2], B[i][2], e)), q); }); }
+  { const v = S.phone.v; lift(G.phone, Math.min(1, v), 1, .85, true); G.phone.quaternion.multiply(q1.setFromAxisAngle(ZZ, Math.max(0, v - 1) * Math.PI)); }
+  S.tela.t = +(sobre || active === 'phone'); telaMat.emissiveIntensity = Math.max(0, S.tela.v) * 1.15;
+  if (!tall) G.headphones.position.x -= Math.max(0, S.desce.v) * .5;
+  lift(G.headphones, S.headphones.v, .4, .4);
+  G.coffee.rotateZ(S.coffee.v * .06); steam.material.uniforms.t.value = calm ? 0 : clock;
+  for (const k in contact) { const m = contact[k], g = G[k], up = k === 'phone' ? S.phone.v : k === 'headphones' ? S.headphones.v : k === 'folder' ? S.offFolder.v : 0; m.position.set(g.position.x, lay[k][1] + (k === 'folder' ? .0005 : k === 'phone' ? .001 : .003), g.position.z); m.rotation.y = rad(lay[k][3]); m.scale.setScalar(lay[k][4]); m.material.opacity = .7 * Math.max(0, 1 - up); }
+  papers.forEach((p, i) => { const d = (i === sheet ? 1 : 0) - sheetV[i]; if (Math.abs(d) > .001) { sheetV[i] += d * (calm ? 1 : 1 - Math.exp(-dt * 7)); moving = true; } const v = sheetV[i]; paperMat[i].emissiveIntensity = .5 * v; if (v < .002) return;
+    // a folha escolhida vem para a frente da câmera, de frente para quem lê
+    const [sw, sh] = SH[i], pg = p.parent, e = pg.getWorldScale(size3).x, dist = e * Math.max(sh / (.8 * .536), sw / (.92 * .536 * cam.aspect)); q2.copy(cam.quaternion); tgt.set(0, -sh * e / 2 + dist * .025, -dist).applyQuaternion(q2).add(cam.position); pg.updateWorldMatrix(true, false); pg.worldToLocal(tgt); q2.multiply(q1.setFromAxisAngle(X, Math.PI / 2)).premultiply(q1.copy(pg.quaternion).invert()); p.position.lerp(tgt, v); p.quaternion.slerp(q2, v); });
+  if (moving || frame.n < 5) for (const l of lamps) l.shadow.needsUpdate = true; frame.n++;
+  const k = calm || frame.n < 3 ? 1 : 1 - Math.exp(-dt * 4.2), g = active && VIEWS[active === 'laptop' && (!lidOpen || S.lid.v < .3) ? 'tampa' : active], c = g ? lay[active] : [0, 0, 0];
+  from.pos.lerp(g ? tgt.set(c[0] + g.from[0], g.from[1], c[2] + g.from[2]) : tgt.set(0, 6.4, .55), k); from.at.lerp(g ? tgt.set(c[0] + g.at[0], c[1] + g.at[1], c[2] + g.at[2]) : tgt.set(0, 0, .02), k); from.w += ((g ? g.w : lay.w) - from.w) * k;
+  if (active === 'folder') { const d = S.desce.v; rol.z = d * (tall ? 3.15 : 2.0); rol.w = 1 + d * (tall ? -.24 : .3); } else { rol.z += (0 - rol.z) * k; rol.w += (1 - rol.w) * k; }
+  const kd = calm ? 1 : 1 - Math.exp(-dt * 9); drag.x += (drag.tx - drag.x) * kd; drag.y += (drag.ty - drag.y) * kd;
+  sph.setFromVector3(off.copy(from.pos).sub(from.at));
+  sph.radius = Math.max(active ? sph.radius : 0, from.w * rol.w / (2 * Math.tan(rad(cam.fov / 2)) * cam.aspect));
+  sph.theta += drag.x; sph.phi = THREE.MathUtils.clamp(sph.phi + drag.y, .05, 1.3);
+  at.copy(from.at); at.z += rol.z; cam.position.setFromSpherical(sph).add(at); cam.lookAt(at);
+  renderer.render(scene, cam);
+}
+frame.n = 0; for (const l of lamps) l.shadow.autoUpdate = false;
+renderer.setAnimationLoop(frame);
+window.desk = { ponto: (u, v) => { let m; model.traverse(o => { if (o.material === monitorMat) m = o; }); m.geometry.computeBoundingBox(); const b = m.geometry.boundingBox, q = m.localToWorld(V(THREE.MathUtils.lerp(b.min.x, b.max.x, u), b.min.y, THREE.MathUtils.lerp(b.max.z, b.min.z, v))).project(cam); return [(q.x + 1) / 2 * innerWidth, (1 - q.y) / 2 * innerHeight]; }, estado: () => nav.aba + ' ' + Math.round(nav.abas[nav.aba].t), go, read, rolaPagina, trocaAba, desce, tela: v => { sobre = v; } };
+requestAnimationFrame(() => $('load').classList.add('done'));
+</script>
+</body>
+</html>

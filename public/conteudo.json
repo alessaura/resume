@@ -1,0 +1,368 @@
+{
+ "nome": "Alessandra Sanches",
+ "cargo": "Product Designer & Design Engineer",
+ "foco": "UX para IA, agentes conversacionais e prototipação funcional",
+ "local": "São Bernardo do Campo, SP | Remoto",
+ "contatos": [
+  {
+   "rotulo": "GitHub",
+   "texto": "alessaura",
+   "url": "https://github.com/alessaura",
+   "icone": "github",
+   "frase": "Veja o código dos meus projetos"
+  },
+  {
+   "rotulo": "LinkedIn",
+   "texto": "in/als-sanches",
+   "url": "https://linkedin.com/in/als-sanches",
+   "icone": "linkedin",
+   "frase": "Minha experiência completa"
+  },
+  {
+   "rotulo": "Site",
+   "texto": "sansadigital.com.br",
+   "url": "https://sansadigital.com.br",
+   "icone": "site",
+   "frase": "SANSA, minha oficina digital"
+  },
+  {
+   "rotulo": "E-mail",
+   "texto": "als.sanches@outlook.com",
+   "url": "mailto:als.sanches@outlook.com",
+   "icone": "email",
+   "frase": "Vamos conversar?"
+  }
+ ],
+ "projetos": [
+  {
+   "nome": "VIU",
+   "resumo": "SaaS de revisão e aprovação de peças para designers e clientes.",
+   "stack": "Next.js, TypeScript, Fastify, PostgreSQL, OpenAI API",
+   "url": "https://viu.sansadigital.com.br",
+   "endereco": "viu.sansadigital.com.br",
+   "icone": "coracao",
+   "cores": {
+    "fundo": [
+     "#ff8fbf",
+     "#fdf4fb"
+    ],
+    "texto": "#4b3566",
+    "destaque": "#ffffff",
+    "barra": "#f47fb4"
+   },
+   "telas": {
+    "larga": "telas/viu-larga.webp",
+    "estreita": "telas/viu-estreita.webp"
+   }
+  },
+  {
+   "nome": "Arcana",
+   "resumo": "Sistema multiagente com RAG híbrido e validação de fontes.",
+   "stack": "LangGraph, Angular, FastAPI, pgvector",
+   "endereco": "arcana, projeto independente",
+   "icone": "estrela",
+   "cores": {
+    "fundo": [
+     "#4a2a8c",
+     "#150a33"
+    ],
+    "texto": "#f0eaff",
+    "destaque": "#c9adff"
+   },
+   "pagina": {
+    "titulo": [
+     "Vários agentes,",
+     "uma resposta com fonte."
+    ],
+    "fatos": [
+     [
+      "57",
+      "cenários de avaliação offline"
+     ],
+     [
+      "RAG híbrido",
+      "para buscar nos documentos"
+     ],
+     [
+      "Por agente",
+      "telemetria de cada etapa"
+     ]
+    ],
+    "secoes": [
+     {
+      "tipo": "fluxo",
+      "titulo": [
+       "Cada agente",
+       "faz a sua parte."
+      ],
+      "texto": "A orquestração é com LangGraph. A resposta sai em structured outputs e só depois de validar as fontes.",
+      "itens": [
+       "Pergunta",
+       "Agentes",
+       "Busca híbrida",
+       "Validação de fontes",
+       "Resposta"
+      ]
+     },
+     {
+      "tipo": "cartoes",
+      "titulo": [
+       "Testado antes",
+       "de responder."
+      ],
+      "texto": "Nada de achismo: a qualidade é medida fora da conversa.",
+      "itens": [
+       [
+        "57 cenários",
+        "Avaliação offline a cada mudança."
+       ],
+       [
+        "LLM-as-a-Judge",
+        "Um modelo avalia as respostas do outro."
+       ],
+       [
+        "Telemetria",
+        "Cada agente é acompanhado em separado."
+       ]
+      ]
+     },
+     {
+      "tipo": "etiquetas",
+      "titulo": [
+       "Full stack,",
+       "da busca à tela."
+      ],
+      "texto": "Testes com Pytest e Playwright e CI no GitHub Actions.",
+      "itens": [
+       "LangGraph",
+       "Python",
+       "FastAPI",
+       "Angular",
+       "TypeScript",
+       "PostgreSQL",
+       "pgvector",
+       "Pytest",
+       "Playwright",
+       "GitHub Actions"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "nome": "SANSA",
+   "resumo": "Oficina digital de serviços de design e desenvolvimento.",
+   "stack": "Site publicado, com o VIU em subdomínio",
+   "url": "https://sansadigital.com.br",
+   "endereco": "sansadigital.com.br",
+   "icone": "brilho",
+   "cores": {
+    "fundo": [
+     "#24408e",
+     "#f5f0e4"
+    ],
+    "texto": "#24408e",
+    "destaque": "#ffffff",
+    "barra": "#d3121c"
+   },
+   "telas": {
+    "larga": "telas/sansa-larga.webp",
+    "estreita": "telas/sansa-estreita.webp"
+   }
+  }
+ ],
+ "folhas": [
+  {
+   "titulo": "projetos",
+   "blocos": [
+    {
+     "t": "VIU",
+     "s": "2025 – atual",
+     "p": "Plataforma de revisão e aprovação de peças: projetos, equipes, versões de artes, comentários, aprovações e painéis por perfil. Transcreve e organiza feedback por áudio."
+    },
+    {
+     "t": "Arcana",
+     "s": "projeto independente",
+     "p": "Sistema multiagente com LangGraph e RAG híbrido. Avaliação offline com 57 cenários, LLM-as-a-Judge e telemetria por agente."
+    },
+    {
+     "t": "SANSA Oficina Digital",
+     "s": "iniciativa própria",
+     "p": "Presença digital e portfólio de serviços de design e desenvolvimento."
+    }
+   ],
+   "rabisco": "janela"
+  },
+  {
+   "titulo": "experiência",
+   "blocos": [
+    {
+     "t": "Engenheira de Prompt, Monest",
+     "s": "dez/2025 – atual",
+     "p": "Experiência conversacional de agentes de negociação no WhatsApp. Menos 17,5% de mensagens por conversa; bloqueios de 1,60% para 0,11%."
+    },
+    {
+     "t": "Web Designer, Instituto de Embalagens",
+     "s": "mai/2025 – dez/2025"
+    },
+    {
+     "t": "Desenvolvedora Full Stack, Dry Telecom",
+     "s": "set/2024 – mai/2025"
+    },
+    {
+     "t": "Suporte Técnico e UX, Flip.net",
+     "s": "mar/2024 – set/2024"
+    },
+    {
+     "t": "UX Designer, Cash.in",
+     "s": "abr/2022 – mai/2023",
+     "p": "Menos 40% de etapas no cadastro."
+    },
+    {
+     "t": "Designer freelancer, Agência Manti",
+     "s": "set/2021 – ago/2022"
+    }
+   ],
+   "rabisco": "balao"
+  },
+  {
+   "titulo": "formação",
+   "blocos": [
+    {
+     "t": "Fatec Cotia",
+     "s": "concluído em jun/2026",
+     "p": "Tecnólogo em Desenvolvimento de Software Multiplataforma."
+    },
+    {
+     "t": "ESAMC",
+     "s": "2019 – 2022",
+     "p": "Bacharelado em Design."
+    },
+    {
+     "t": "Complementar",
+     "p": "UX Design e Design System (Alura). UI Design Avançado (Origamid)."
+    },
+    {
+     "t": "Idiomas",
+     "p": "Português nativo e inglês avançado."
+    }
+   ],
+   "rabisco": "capelo"
+  },
+  {
+   "titulo": "ferramentas",
+   "blocos": [
+    {
+     "t": "Linguagens",
+     "p": "TypeScript, JavaScript, HTML/CSS/SCSS, Python, PHP"
+    },
+    {
+     "t": "Web e apps",
+     "p": "React, Next.js, Angular, Vite, Tailwind, Radix/shadcn, React Hook Form, Zod, Framer Motion, Three.js"
+    },
+    {
+     "t": "Servidores",
+     "p": "Node.js, Express, Fastify, FastAPI, Prisma, JWT, bcrypt, Sentry, Resend, Mercado Pago"
+    },
+    {
+     "t": "Banco de dados",
+     "p": "PostgreSQL, pgvector, MySQL, Supabase, Redis"
+    },
+    {
+     "t": "IA e dados",
+     "p": "LangGraph, RAG, OpenAI API, Hugging Face Transformers, PyTorch, scikit-learn, pandas, NumPy, NLTK, spaCy, MLflow, Streamlit, Jupyter"
+    },
+    {
+     "t": "Design",
+     "p": "Figma, design systems, prototipação funcional"
+    },
+    {
+     "t": "Código e hospedagem",
+     "p": "Git/GitHub, GitHub Actions, Vitest, Jest, Testing Library, Playwright, Pytest, ESLint, Vercel, Railway, Cloudflare"
+    }
+   ],
+   "rabisco": "brilhos"
+  }
+ ],
+ "bilhete": "abre aqui",
+ "cracha": {
+  "dica": "Clique de novo para virar o crachá.",
+  "frente": {
+   "foto": "stickers/mascote.png",
+   "titulo": "Sanches",
+   "etiqueta": "SANSA",
+   "nome": "Alessandra Sanches",
+   "codigo": "ALS-2026",
+   "area": "Produto & IA",
+   "linhas": [
+    "Product Designer",
+    "Design Engineer"
+   ],
+   "rodape": "designer que programa",
+   "miudo": [
+    "São Bernardo do Campo, SP",
+    "Remoto"
+   ]
+  },
+  "verso": {
+   "desenho": "stickers/coracao.png",
+   "titulo": [
+    "Designer",
+    "que programa."
+   ],
+   "campos": [
+    [
+     "cargo",
+     "Product Designer & Design Engineer"
+    ],
+    [
+     "foco",
+     "UX para IA e agentes"
+    ],
+    [
+     "idiomas",
+     "Português e inglês"
+    ]
+   ],
+   "selo": [
+    "Fatec",
+    "turma de 2026"
+   ],
+   "usuario": "@alessaura",
+   "lugar": "SBC, SP"
+  }
+ },
+ "apresentacao": {
+  "antes": "ficha pessoal",
+  "titulo": "oi, sou a Alessandra",
+  "texto": "Sou designer e também programo: desenho a interface e construo o protótipo que funciona. Hoje cuido da experiência conversacional de agentes de negociação no WhatsApp, na Monest. Por fora, cuido do VIU e da SANSA, minha oficina digital.",
+  "foto": "stickers/mascote.png",
+  "legenda": "@alessaura",
+  "links": [
+   {
+    "texto": "meus projetos",
+    "vai": "papeis"
+   },
+   {
+    "texto": "fale comigo",
+    "vai": "phone"
+   }
+  ]
+ },
+ "convite": {
+  "titulo": "diz oi!",
+  "texto": "Tem um projeto, uma vaga ou uma ideia? Me chama.",
+  "link": {
+   "texto": "pega meu celular",
+   "vai": "phone"
+  }
+ },
+ "dicas": {
+  "pasta": "Role para descer os papéis. Clique em um para ler.",
+  "celular": "Toque numa notificação para abrir.",
+  "notebook": "Role a página. Clique nas abas para trocar de projeto."
+ },
+ "celular": {
+  "fundo": "fundo-celular.jpg"
+ }
+}
