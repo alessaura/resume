@@ -16,5 +16,10 @@
   "fundo": "#2f8bf0",
   "traco": true,
   "d": "M3 5h18v14H3zM3 6l9 7l9-7"
+ },
+ "baixar": {
+  "fundo": "#dc111d",
+  "traco": true,
+  "d": "M12 3v12M7 10.500l5 5l5-5M4 20h16"
  }
 }

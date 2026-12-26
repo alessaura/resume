@@ -286,9 +286,8 @@
  ],
  "bilhete": "abre aqui",
  "cracha": {
-  "dica": "Clique de novo para virar o crachá.",
   "frente": {
-   "foto": "stickers/mascote.png",
+   "foto": "foto-pixel.png",
    "titulo": "Sanches",
    "etiqueta": "SANSA",
    "nome": "Alessandra Sanches",
@@ -305,7 +304,7 @@
    ]
   },
   "verso": {
-   "desenho": "stickers/coracao.png",
+   "desenho": "stickers/coracao.webp",
    "titulo": [
     "Designer",
     "que programa."
@@ -336,7 +335,7 @@
   "antes": "ficha pessoal",
   "titulo": "oi, sou a Alessandra",
   "texto": "Sou designer e também programo: desenho a interface e construo o protótipo que funciona. Hoje cuido da experiência conversacional de agentes de negociação no WhatsApp, na Monest. Por fora, cuido do VIU e da SANSA, minha oficina digital.",
-  "foto": "stickers/mascote.png",
+  "foto": "foto.webp",
   "legenda": "@alessaura",
   "links": [
    {
@@ -358,11 +357,96 @@
   }
  },
  "dicas": {
+  "mesa": "Clique nos objetos, arraste para girar, role para dar zoom.",
+  "mesa_toque": "Toque nos objetos. Pinça dá zoom.",
   "pasta": "Role para descer os papéis. Clique em um para ler.",
   "celular": "Toque numa notificação para abrir.",
   "notebook": "Role a página. Clique nas abas para trocar de projeto."
  },
  "celular": {
   "fundo": "fundo-celular.jpg"
+ },
+ "atelie": {
+  "caderno": {
+   "nome": "Caderno do ateliê",
+   "dica": "Caderno do ateliê: toda ideia começa aqui."
+  },
+  "cartao": {
+   "nome": "Cartão de agradecimento",
+   "dica": "Vai junto com cada pedido da SANSA.",
+   "texto": "obrigada por apoiar meu ateliê!"
+  },
+  "adesivos": {
+   "nome": "Cartela de adesivos",
+   "dica": "Minha cartela. Alguns já foram parar no notebook.",
+   "texto": "ateliê"
+  },
+  "tesoura": {
+   "nome": "Tesoura",
+   "dica": "Recortar também é projetar."
+  },
+  "regua": {
+   "nome": "Régua",
+   "dica": "Aqui se mede em pixel e em milímetro."
+  },
+  "lapis": {
+   "nome": "Lapiseira",
+   "dica": "Rascunho primeiro, código depois."
+  },
+  "fita": {
+   "nome": "Fitas decoradas",
+   "dica": "Fita de patinha, porque sim."
+  }
+ },
+ "capa": [
+  "Port",
+  "fólio"
+ ],
+ "interface": {
+  "html": "pt-BR",
+  "titulo": "Alessandra Sanches, Product Designer & Design Engineer",
+  "descricao": "Portfólio interativo de Alessandra Sanches: projetos, experiência e contatos em uma mesa 3D.",
+  "mesa": "Mesa de ateliê 3D com notebook, pasta de portfólio, crachá, celular, folha de ferramentas, caderno, cartela de adesivos, cartões, tesoura, régua e xícara de café",
+  "voltar": "Voltar à mesa",
+  "trocar": "Mudar para inglês",
+  "site": "Abrir o site",
+  "abrir": "Abrir",
+  "aba": "Aba",
+  "objetos": {
+   "laptop": {
+    "nome": "Notebook",
+    "dica": "Clique de novo para fechar ou abrir a tampa."
+   },
+   "folder": {
+    "nome": "Pasta",
+    "dica": "Clique de novo para fechar ou abrir a pasta."
+   },
+   "tools": {
+    "nome": "Folha de ferramentas",
+    "dica": "Clique para devolver a folha."
+   },
+   "phone": {
+    "nome": "Celular",
+    "dica": "Clique de novo para virar o celular."
+   },
+   "badge": {
+    "nome": "Crachá",
+    "dica": "Clique de novo para virar o crachá."
+   },
+   "coffee": {
+    "nome": "Xícara de café",
+    "dica": "Café quentinho."
+   }
+  },
+  "texturas": {}
+ },
+ "curriculo": {
+  "rotulo": "Currículo",
+  "texto": "PDF",
+  "frase": "Baixar em português",
+  "acao": "Baixar currículo em PDF",
+  "url": "curriculo/Alessandra-Sanches-Curriculo.pdf",
+  "baixar": "Alessandra-Sanches-Curriculo.pdf",
+  "icone": "baixar"
  }
 }

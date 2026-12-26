@@ -1,0 +1,463 @@
+{
+ "nome": "Alessandra Sanches",
+ "cargo": "Product Designer & Design Engineer",
+ "foco": "AI UX, conversational agents and functional prototyping",
+ "local": "São Bernardo do Campo, Brazil | Remote",
+ "contatos": [
+  {
+   "rotulo": "GitHub",
+   "texto": "alessaura",
+   "url": "https://github.com/alessaura",
+   "icone": "github",
+   "frase": "See the code behind my projects"
+  },
+  {
+   "rotulo": "LinkedIn",
+   "texto": "in/als-sanches",
+   "url": "https://linkedin.com/in/als-sanches",
+   "icone": "linkedin",
+   "frase": "My full experience"
+  },
+  {
+   "rotulo": "Website",
+   "texto": "sansadigital.com.br",
+   "url": "https://sansadigital.com.br",
+   "icone": "site",
+   "frase": "SANSA, my digital workshop"
+  },
+  {
+   "rotulo": "Email",
+   "texto": "als.sanches@outlook.com",
+   "url": "mailto:als.sanches@outlook.com",
+   "icone": "email",
+   "frase": "Shall we talk?"
+  }
+ ],
+ "projetos": [
+  {
+   "nome": "VIU",
+   "resumo": "Review and approval SaaS for designers and clients.",
+   "stack": "Next.js, TypeScript, Fastify, PostgreSQL, OpenAI API",
+   "url": "https://viu.sansadigital.com.br",
+   "endereco": "viu.sansadigital.com.br",
+   "icone": "coracao",
+   "cores": {
+    "fundo": [
+     "#ff8fbf",
+     "#fdf4fb"
+    ],
+    "texto": "#4b3566",
+    "destaque": "#ffffff",
+    "barra": "#f47fb4"
+   },
+   "telas": {
+    "larga": "telas/viu-larga.webp",
+    "estreita": "telas/viu-estreita.webp"
+   }
+  },
+  {
+   "nome": "Arcana",
+   "resumo": "Multi-agent system with hybrid RAG and source validation.",
+   "stack": "LangGraph, Angular, FastAPI, pgvector",
+   "endereco": "arcana, independent project",
+   "icone": "estrela",
+   "cores": {
+    "fundo": [
+     "#4a2a8c",
+     "#150a33"
+    ],
+    "texto": "#f0eaff",
+    "destaque": "#c9adff"
+   },
+   "pagina": {
+    "titulo": [
+     "Several agents,",
+     "one sourced answer."
+    ],
+    "fatos": [
+     [
+      "57",
+      "offline evaluation scenarios"
+     ],
+     [
+      "Hybrid RAG",
+      "to search the documents"
+     ],
+     [
+      "Per agent",
+      "telemetry at every step"
+     ]
+    ],
+    "secoes": [
+     {
+      "tipo": "fluxo",
+      "titulo": [
+       "Each agent",
+       "does its part."
+      ],
+      "texto": "LangGraph handles the orchestration. Answers come out as structured outputs, and only after the sources are validated.",
+      "itens": [
+       "Question",
+       "Agents",
+       "Hybrid search",
+       "Source validation",
+       "Answer"
+      ]
+     },
+     {
+      "tipo": "cartoes",
+      "titulo": [
+       "Tested before",
+       "it answers."
+      ],
+      "texto": "No guesswork: quality is measured outside the conversation.",
+      "itens": [
+       [
+        "57 scenarios",
+        "Offline evaluation on every change."
+       ],
+       [
+        "LLM-as-a-Judge",
+        "One model grades the other's answers."
+       ],
+       [
+        "Telemetry",
+        "Each agent is tracked separately."
+       ]
+      ]
+     },
+     {
+      "tipo": "etiquetas",
+      "titulo": [
+       "Full stack,",
+       "from search to screen."
+      ],
+      "texto": "Tested with Pytest and Playwright, with CI on GitHub Actions.",
+      "itens": [
+       "LangGraph",
+       "Python",
+       "FastAPI",
+       "Angular",
+       "TypeScript",
+       "PostgreSQL",
+       "pgvector",
+       "Pytest",
+       "Playwright",
+       "GitHub Actions"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "nome": "SANSA",
+   "resumo": "Digital workshop for design and development services.",
+   "stack": "Live website, with VIU on a subdomain",
+   "url": "https://sansadigital.com.br",
+   "endereco": "sansadigital.com.br",
+   "icone": "brilho",
+   "cores": {
+    "fundo": [
+     "#24408e",
+     "#f5f0e4"
+    ],
+    "texto": "#24408e",
+    "destaque": "#ffffff",
+    "barra": "#d3121c"
+   },
+   "telas": {
+    "larga": "telas/sansa-larga.webp",
+    "estreita": "telas/sansa-estreita.webp"
+   }
+  }
+ ],
+ "folhas": [
+  {
+   "titulo": "projects",
+   "blocos": [
+    {
+     "t": "VIU",
+     "s": "2025 – present",
+     "p": "Creative review and approval platform: projects, teams, artwork versions, comments, approvals and role-based dashboards. Transcribes and organizes audio feedback."
+    },
+    {
+     "t": "Arcana",
+     "s": "independent project",
+     "p": "Multi-agent system with LangGraph and hybrid RAG. Offline evaluation with 57 scenarios, LLM-as-a-Judge and per-agent telemetry."
+    },
+    {
+     "t": "SANSA Oficina Digital",
+     "s": "own venture",
+     "p": "Online presence and portfolio of design and development services."
+    }
+   ],
+   "rabisco": "janela"
+  },
+  {
+   "titulo": "experience",
+   "blocos": [
+    {
+     "t": "Prompt Engineer, Monest",
+     "s": "Dec 2025 – present",
+     "p": "Conversational experience of negotiation agents on WhatsApp. 17.5% fewer messages per conversation; block rate from 1.60% to 0.11%."
+    },
+    {
+     "t": "Web Designer, Instituto de Embalagens",
+     "s": "May 2025 – Dec 2025"
+    },
+    {
+     "t": "Full-Stack Developer, Dry Telecom",
+     "s": "Sep 2024 – May 2025"
+    },
+    {
+     "t": "Technical Support and UX, Flip.net",
+     "s": "Mar 2024 – Sep 2024"
+    },
+    {
+     "t": "UX Designer, Cash.in",
+     "s": "Apr 2022 – May 2023",
+     "p": "40% fewer sign-up steps."
+    },
+    {
+     "t": "Freelance Designer, Agência Manti",
+     "s": "Sep 2021 – Aug 2022"
+    }
+   ],
+   "rabisco": "balao"
+  },
+  {
+   "titulo": "education",
+   "blocos": [
+    {
+     "t": "Fatec Cotia",
+     "s": "completed Jun 2026",
+     "p": "Undergraduate technology degree in Multiplatform Software Development."
+    },
+    {
+     "t": "ESAMC",
+     "s": "2019 – 2022",
+     "p": "Bachelor's degree in Design."
+    },
+    {
+     "t": "Additional training",
+     "p": "UX Design and Design Systems (Alura). Advanced UI Design (Origamid)."
+    },
+    {
+     "t": "Languages",
+     "p": "Native Portuguese and advanced English."
+    }
+   ],
+   "rabisco": "capelo"
+  },
+  {
+   "titulo": "tools",
+   "blocos": [
+    {
+     "t": "Languages",
+     "p": "TypeScript, JavaScript, HTML/CSS/SCSS, Python, PHP"
+    },
+    {
+     "t": "Web and apps",
+     "p": "React, Next.js, Angular, Vite, Tailwind, Radix/shadcn, React Hook Form, Zod, Framer Motion, Three.js"
+    },
+    {
+     "t": "Back end",
+     "p": "Node.js, Express, Fastify, FastAPI, Prisma, JWT, bcrypt, Sentry, Resend, Mercado Pago"
+    },
+    {
+     "t": "Databases",
+     "p": "PostgreSQL, pgvector, MySQL, Supabase, Redis"
+    },
+    {
+     "t": "AI and data",
+     "p": "LangGraph, RAG, OpenAI API, Hugging Face Transformers, PyTorch, scikit-learn, pandas, NumPy, NLTK, spaCy, MLflow, Streamlit, Jupyter"
+    },
+    {
+     "t": "Design",
+     "p": "Figma, design systems, functional prototyping"
+    },
+    {
+     "t": "Code and hosting",
+     "p": "Git/GitHub, GitHub Actions, Vitest, Jest, Testing Library, Playwright, Pytest, ESLint, Vercel, Railway, Cloudflare"
+    }
+   ],
+   "rabisco": "brilhos"
+  }
+ ],
+ "bilhete": "open me",
+ "cracha": {
+  "frente": {
+   "foto": "foto-pixel.png",
+   "titulo": "Sanches",
+   "etiqueta": "SANSA",
+   "nome": "Alessandra Sanches",
+   "codigo": "ALS-2026",
+   "area": "Product & AI",
+   "linhas": [
+    "Product Designer",
+    "Design Engineer"
+   ],
+   "rodape": "designer who codes",
+   "miudo": [
+    "São Bernardo do Campo, Brazil",
+    "Remote"
+   ]
+  },
+  "verso": {
+   "desenho": "stickers/coracao.webp",
+   "titulo": [
+    "Designer",
+    "who codes."
+   ],
+   "campos": [
+    [
+     "role",
+     "Product Designer & Design Engineer"
+    ],
+    [
+     "focus",
+     "UX for AI and agents"
+    ],
+    [
+     "speaks",
+     "Portuguese and English"
+    ]
+   ],
+   "selo": [
+    "Fatec",
+    "class of 2026"
+   ],
+   "usuario": "@alessaura",
+   "lugar": "SBC, Brazil"
+  }
+ },
+ "apresentacao": {
+  "antes": "about me",
+  "titulo": "hi, I'm Alessandra",
+  "texto": "I'm a designer who also codes: I design the interface and build the prototype that works. Today I shape the conversational experience of negotiation agents on WhatsApp at Monest. On the side, I run VIU and SANSA, my digital workshop.",
+  "foto": "foto.webp",
+  "legenda": "@alessaura",
+  "links": [
+   {
+    "texto": "my projects",
+    "vai": "papeis"
+   },
+   {
+    "texto": "get in touch",
+    "vai": "phone"
+   }
+  ]
+ },
+ "convite": {
+  "titulo": "say hi!",
+  "texto": "Got a project, a job or an idea? Drop me a line.",
+  "link": {
+   "texto": "grab my phone",
+   "vai": "phone"
+  }
+ },
+ "dicas": {
+  "mesa": "Click the objects, drag to rotate, scroll to zoom.",
+  "mesa_toque": "Tap the objects. Pinch to zoom.",
+  "pasta": "Scroll to spread the papers. Click one to read it.",
+  "celular": "Tap a notification to open it.",
+  "notebook": "Scroll the page. Click the tabs to switch projects."
+ },
+ "celular": {
+  "fundo": "fundo-celular.jpg"
+ },
+ "atelie": {
+  "caderno": {
+   "nome": "Studio notebook",
+   "dica": "Studio notebook: every idea starts here."
+  },
+  "cartao": {
+   "nome": "Thank-you card",
+   "dica": "It ships with every SANSA order.",
+   "texto": "thank you for supporting my studio!"
+  },
+  "adesivos": {
+   "nome": "Sticker sheet",
+   "dica": "My sticker sheet. Some already ended up on the laptop.",
+   "texto": "atelier"
+  },
+  "tesoura": {
+   "nome": "Scissors",
+   "dica": "Cutting is designing too."
+  },
+  "regua": {
+   "nome": "Ruler",
+   "dica": "Here we measure in pixels and millimeters."
+  },
+  "lapis": {
+   "nome": "Mechanical pencil",
+   "dica": "Sketch first, code later."
+  },
+  "fita": {
+   "nome": "Washi tapes",
+   "dica": "Paw-print tape, because why not."
+  }
+ },
+ "capa": [
+  "Port",
+  "folio"
+ ],
+ "interface": {
+  "html": "en",
+  "titulo": "Alessandra Sanches, Product Designer & Design Engineer",
+  "descricao": "Alessandra Sanches' interactive portfolio: projects, experience and contacts on a 3D desk.",
+  "mesa": "3D studio desk with a laptop, portfolio folder, badge, phone, tools sheet, notebook, sticker sheet, cards, scissors, ruler and coffee cup",
+  "voltar": "Back to the desk",
+  "trocar": "Switch to Portuguese",
+  "site": "Open website",
+  "abrir": "Open",
+  "aba": "Tab",
+  "objetos": {
+   "laptop": {
+    "nome": "Laptop",
+    "dica": "Click again to close or open the lid."
+   },
+   "folder": {
+    "nome": "Folder",
+    "dica": "Click again to close or open the folder."
+   },
+   "tools": {
+    "nome": "Tools sheet",
+    "dica": "Click to put the sheet back."
+   },
+   "phone": {
+    "nome": "Phone",
+    "dica": "Click again to flip the phone."
+   },
+   "badge": {
+    "nome": "Badge",
+    "dica": "Click again to flip the badge."
+   },
+   "coffee": {
+    "nome": "Coffee cup",
+    "dica": "Freshly brewed."
+   }
+  },
+  "texturas": {
+   "card_front": {
+    "map": "en/capa.webp",
+    "normalMap": "en/capa_n.webp"
+   },
+   "cartao_m": {
+    "map": "en/cartao.webp"
+   },
+   "cartela_m": {
+    "map": "en/cartela.webp"
+   }
+  }
+ },
+ "curriculo": {
+  "rotulo": "Resume",
+  "texto": "PDF",
+  "frase": "Download in English",
+  "acao": "Download resume (PDF)",
+  "url": "curriculo/Alessandra-Sanches-Resume.pdf",
+  "baixar": "Alessandra-Sanches-Resume.pdf",
+  "icone": "baixar"
+ }
+}
