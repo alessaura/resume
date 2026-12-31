@@ -59,7 +59,8 @@
    "nome": "Arcana",
    "resumo": "Sistema multiagente com RAG híbrido e validação de fontes.",
    "stack": "LangGraph, Angular, FastAPI, pgvector",
-   "endereco": "arcana, projeto independente",
+   "url": "https://arcana.sansadigital.com.br/ritual",
+   "endereco": "arcana.sansadigital.com.br/ritual",
    "icone": "estrela",
    "cores": {
     "fundo": [
@@ -68,6 +69,10 @@
     ],
     "texto": "#f0eaff",
     "destaque": "#c9adff"
+   },
+   "telas": {
+    "larga": "telas/arcana-larga.webp",
+    "estreita": "telas/arcana-estreita.webp"
    },
    "pagina": {
     "titulo": [
